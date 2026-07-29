@@ -829,15 +829,31 @@ const DailyPlan = (function () {
 const Inspiration = (function () {
   // 爆款种子库（模拟各平台当日热门，含逐条分析）
   const SEED = [
-    { platform: '抖音', title: '下班后在出租屋给自己做一顿饭的治愈瞬间', play: 2380000, d: 0, hot: '反差感+慢生活', pain: '打工人天天外卖，渴望好好吃饭却没精力', idea: '拍「国企下班 30 分钟低成本做饭」系列，强调一个人也要好好生活的松弛感' },
-    { platform: '小红书', title: '沪漂租房改造｜300 块让出租屋变温柔', play: 1560000, d: 1, hot: '低预算改造+归属感', pain: '租房党想布置又怕押金/怕浪费钱', idea: '做「租房不踩坑改造」第 N 弹，列出可带走的好物清单' },
+    // —— 国企日常 · 下班烟火 ——
+    { platform: '抖音', title: '下班后在自己家给家人做一顿饭的治愈瞬间', play: 2380000, d: 0, hot: '反差感+慢生活', pain: '打工人天天外卖，渴望好好吃饭却没精力', idea: '拍「国企下班 30 分钟低成本做饭」系列，强调一家人好好吃饭的松弛感' },
     { platform: 'B站', title: '国企打工人的真实一天 vlog', play: 980000, d: 2, hot: '职业揭秘+真实感', pain: '外界对国企有滤镜，想看真实日常', idea: '用「打破国企滤镜」角度拍一天，穿插真实吐槽但不过界' },
-    { platform: '抖音', title: '一个人住怎么对抗 loneliness 的夜晚', play: 3120000, d: 1, hot: '情绪共鸣+陪伴感', pain: '独居青年的孤独被精准戳中', idea: '拍「独居夜晚固定仪式」：泡脚/看书/热牛奶，温柔不矫情' },
-    { platform: '小红书', title: '工资到账先存多少？普通人的存钱法', play: 1240000, d: 3, hot: '搞钱焦虑+可复制', pain: '想存钱但不知道从哪开始', idea: '做「沪漂国企党月度账单」真实公开，给同龄人参考' },
-    { platform: 'B站', title: '通勤 1 小时都在想什么', play: 760000, d: 5, hot: '城市孤独叙事', pain: '通勤时间被浪费的虚无感', idea: '拍上海地铁通勤碎片+碎碎念，记录城市里的小确幸' },
-    { platform: '抖音', title: '爸妈来上海住一周，我重新当回小孩', play: 1890000, d: 2, hot: '亲情+代际反差', pain: '在外地想家、和父母相处模式变化', idea: '拍「爸妈来沪」系列，展现沪漂家庭真实温情' },
+    { platform: '抖音', title: '在国企上班≠躺平，我的真实节奏', play: 1450000, d: 1, hot: '职业反差+共鸣', pain: '外界以为国企清闲，实际也有 KPI 和压力', idea: '拍「国企打工人的一周」：早会/午饭/偶尔加班，打破刻板印象' },
+    { platform: '小红书', title: '国企通勤包里都装了啥', play: 690000, d: 2, hot: '职场细节+可复制', pain: '通勤时间长想利用又不知怎么开始', idea: '拍「通勤好物+碎片时间利用」，夹点河南话段子更亲切' },
+    // —— 河南人在上海 · 地域烟火 ——
+    { platform: '抖音', title: '河南人在上海｜把老家味道搬进自家厨房', play: 2100000, d: 1, hot: '地域认同+烟火气', pain: '在外地想吃老家味又怕做不好', idea: '拍「河南菜在上海」系列：胡辣汤/烩面在家复刻，喊爸妈来尝鲜' },
+    { platform: '抖音', title: '从河南到上海，我带走的那些习惯', play: 1980000, d: 4, hot: '地域文化+成长', pain: '离开老家后身份认同的拉扯', idea: '拍「河南人在上海」对比：饮食/方言/过节方式，真实不卖惨' },
+    // —— 和家人同住 · 自家安全感 ——
+    { platform: '抖音', title: '和爸妈同住后，我重新当回小孩', play: 1890000, d: 2, hot: '亲情+代际反差', pain: '在外地想家、和父母相处模式变化', idea: '拍「和家人同住」系列，展现上海自家里的真实温情' },
+    { platform: '小红书', title: '和家人同住的省钱又治愈的一天', play: 1320000, d: 2, hot: '家庭烟火+安全感', pain: '独居成本高又孤独，羡慕有人等吃饭', idea: '拍「一家人的晚饭」vlog：买菜/做饭/聊家常，突出自己家的安全感' },
+    { platform: '小红书', title: '把自家阳台改成小花园｜不租房也有生活感', play: 1560000, d: 1, hot: '低成本改造+归属感', pain: '想布置又怕麻烦/怕浪费钱', idea: '做「自己家不踩坑改造」第 N 弹，列出可回购的好物清单' },
+    // —— 副业双账号 · 搞钱清醒 ——
+    { platform: '小红书', title: '92 年女生的一人副业：下班后做自媒体', play: 1670000, d: 2, hot: '副业搞钱+同龄共鸣', pain: '想搞副业但怕耽误主业、怕坚持不下来', idea: '拍「国企下班后 2 小时做自媒体」真实记录，拆解双账号怎么排' },
+    { platform: 'B站', title: '一个人运营两个账号是什么体验', play: 880000, d: 3, hot: '副业揭秘+真实感', pain: '想做多平台但精力跟不上', idea: '做「双账号日常」复盘：选题怎么共用、时间怎么切，给想做副业的人参考' },
+    { platform: '小红书', title: '工资到账先存多少？国企打工人的存钱法', play: 1240000, d: 3, hot: '搞钱焦虑+可复制', pain: '想存钱但不知道从哪开始', idea: '做「国企打工人月度账单」真实公开，给同龄人参考' },
+    // —— 92 年状态 · 清醒成长 ——
     { platform: '小红书', title: '工作了几年，我戒掉了假装努力', play: 1430000, d: 0, hot: '自我成长+清醒感', pain: '内卷疲惫，想躺平又焦虑', idea: '写「92 年打工人的清醒时刻」图文/视频，真实不鸡汤' },
-    { platform: 'B站', title: '周末半天citywalk，上海被忽略的角落', play: 640000, d: 4, hot: '城市探索+松弛', pain: '周末不知道去哪、怕人多', idea: '做「上海冷门散步路线」合集，本地人才知道的宝藏地' }
+    { platform: '抖音', title: '30+ 女生的护肤极简：只买对的', play: 1540000, d: 1, hot: '清醒消费+同龄共鸣', pain: '被种草太多，怕交智商税', idea: '写「92 年女生的购物清醒清单」，真实不恰饭' },
+    // —— 通勤 · 城市碎片 ——
+    { platform: 'B站', title: '通勤 1 小时都在想什么', play: 760000, d: 5, hot: '城市孤独叙事', pain: '通勤时间被浪费的虚无感', idea: '拍上海地铁通勤碎片+碎碎念，记录城市里的小确幸' },
+    // —— 夜晚 · 周末松弛 ——
+    { platform: '抖音', title: '下班后的夜晚怎么松弛下来', play: 3120000, d: 1, hot: '情绪共鸣+陪伴感', pain: '打工人晚上累到不想动，又舍不得一天就这样过去', idea: '拍「夜晚固定仪式」：泡脚/看书/和家人聊两句，温柔不矫情' },
+    { platform: 'B站', title: '周末半天citywalk，上海被忽略的角落', play: 640000, d: 4, hot: '城市探索+松弛', pain: '周末不知道去哪、怕人多', idea: '做「上海冷门散步路线」合集，本地人才知道的宝藏地' },
+    { platform: 'B站', title: '上海周末不花钱也能开心的一天', play: 720000, d: 3, hot: '低消费快乐+松弛', pain: '周末无聊又不想乱花钱', idea: '做「0 元周末」vlog：公园/菜场/自家厨房，记录小确幸' }
   ];
 
   const URL_MAP = { '抖音': 'https://www.douyin.com/', '小红书': 'https://www.xiaohongshu.com/', 'B站': 'https://www.bilibili.com/' };
@@ -1507,7 +1523,7 @@ const Review = (function () {
         <div class="field" style="margin-top:10px"><label>流量来源（可多选）</label>
           <div class="chip-row" id="r-source">${SOURCES.map(s => `<span class="chip" data-v="${s}">${s}</span>`).join('')}</div>
         </div>
-        <div class="field" style="margin:0"><label>备注（选题/标题方向）</label><input class="input" id="r-note" placeholder="例：沪漂做饭 vlog" /></div>
+        <div class="field" style="margin:0"><label>备注（选题/标题方向）</label><input class="input" id="r-note" placeholder="例：河南菜在上海 / 和家人晚饭 vlog" /></div>
         <button class="btn btn-primary btn-block" id="r-save" style="margin-top:12px">💾 保存复盘</button>
       </div>
 
@@ -2088,7 +2104,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 静默检查更新：用版本标记判断是否有新版，有则自动刷新一次
   (function checkUpdate() {
-    var VERSION = '20260729b'; // 每次部署更新这个版本号
+    var VERSION = '20260729c'; // 每次部署更新这个版本号
     var key = 'wb_app_version';
     try {
       var stored = localStorage.getItem(key);
