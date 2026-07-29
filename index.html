@@ -292,6 +292,7 @@ input, textarea, select { font-family: inherit; font-size: 14px; color: var(--in
       <button class="nav-item" data-page="creation"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 4v16"/><path d="M18 4v16"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">Vlog创作</span></button>
       <button class="nav-item" data-page="review"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M11 16V8"/><path d="M15 16v-3"/><path d="M19 16v-7"/></svg><span class="lbl">内容复盘</span></button>
       <button class="nav-item" data-page="swim"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15h20"/><path d="M2 19h20"/><path d="M8 12a4 4 0 0 1 8 0"/></svg><span class="lbl">游泳计划</span></button>
+      <button class="nav-item" data-page="backup"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg><span class="lbl">数据备份</span></button>
     </nav>
     <main class="content">
       <header class="topbar">
@@ -1868,13 +1869,149 @@ const Swim = (function () {
 })();
 
 
+/* ===== 页面 6：数据备份 ===== */
+const Backup = (function () {
+  // 所有业务数据的 key（去掉 wb_ 前缀）
+  const DATA_KEYS = [
+    'daily_v2', 'daily_templates_v2',
+    'creation_profile', 'creation_daily',
+    'insp_topics', 'insp_last',
+    'review_records', 'review_kb',
+    'swim_sessions', 'swim_measures', 'swim_goal'
+  ];
+
+  function collect() {
+    const data = {};
+    DATA_KEYS.forEach(function (k) {
+      const raw = localStorage.getItem('wb_' + k);
+      if (raw !== null) data[k] = raw; // 保留原始 JSON 字符串
+    });
+    return data;
+  }
+
+  function restore(data) {
+    let count = 0;
+    DATA_KEYS.forEach(function (k) {
+      if (data[k] !== undefined && data[k] !== null) {
+        localStorage.setItem('wb_' + k, data[k]);
+        count++;
+      }
+    });
+    return count;
+  }
+
+  function render(root) {
+    const data = collect();
+    const hasData = Object.keys(data).length > 0;
+    const today = Util.today();
+    const sizeBytes = JSON.stringify(data).length;
+
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="card-title">📤 导出备份</div>' +
+        '<div class="card-sub">把工作台全部数据存成一个文件，换手机/清缓存前先备份。</div>' +
+        '<div class="row" style="margin-top:6px;gap:8px;flex-wrap:wrap">' +
+          '<button class="btn btn-primary" id="bk-export">📥 下载备份文件</button>' +
+          '<button class="btn btn-ghost" id="bk-copy">📋 复制到剪贴板</button>' +
+        '</div>' +
+        '<div style="font-size:12px;color:var(--ink-soft);margin-top:10px">' +
+          '当前数据：' + (hasData ? '<b style="color:var(--sage-deep)">' + Object.keys(data).length + ' 项</b> · 约 ' + (sizeBytes / 1024).toFixed(1) + ' KB' : '<span style="color:var(--rose)">空（还没有数据）</span>') +
+        '</div>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-title">📥 导入恢复</div>' +
+        '<div class="card-sub">选择之前导出的备份文件，一键恢复全部数据。</div>' +
+        '<div class="row" style="margin-top:6px;gap:8px">' +
+          '<label class="btn btn-lav" style="cursor:pointer;flex:1;text-align:center">' +
+            '选择备份文件' +
+            '<input type="file" id="bk-file" accept=".json,application/json" style="display:none" />' +
+          '</label>' +
+        '</div>' +
+        '<div id="bk-file-name" style="font-size:12px;color:var(--ink-soft);margin-top:8px;min-height:16px"></div>' +
+        '<button class="btn btn-primary btn-block" id="bk-import" style="margin-top:8px;display:none">⚠️ 确认导入（会覆盖当前数据）</button>' +
+      '</div>' +
+
+      '<div class="card" style="border-color:var(--rose-soft)">' +
+        '<div class="card-title" style="color:var(--rose)">⚠️ 使用说明</div>' +
+        '<div style="font-size:12.5px;color:var(--ink-soft);line-height:1.7">' +
+          '<b>导出</b>：点「下载备份文件」，文件存到手机 → 建议再转发到微信收藏/网盘备份一份。<br>' +
+          '<b>导入</b>：换手机后，打开工作台 → 来这页 → 选备份文件 → 确认导入 → 刷新页面。<br>' +
+          '<b>注意</b>：导入会覆盖当前数据，请确认文件正确再操作。<br>' +
+          '<b>建议</b>：每周或每次大量添加内容后导出一次，养成习惯。' +
+        '</div>' +
+      '</div>';
+
+    let pendingData = null;
+
+    // 导出：下载文件
+    const exportBtn = Util.$('#bk-export', root);
+    if (exportBtn) exportBtn.onclick = function () {
+      const blob = new Blob([JSON.stringify({ _app: 'self-media-workbench', _version: 1, _date: today, data: data }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '工作台备份_' + today + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      toast('备份文件已下载');
+    };
+
+    // 导出：复制到剪贴板
+    const copyBtn = Util.$('#bk-copy', root);
+    if (copyBtn) copyBtn.onclick = function () {
+      const text = JSON.stringify({ _app: 'self-media-workbench', _version: 1, _date: today, data: data });
+      copyText(text);
+    };
+
+    // 导入：选文件
+    const fileInp = Util.$('#bk-file', root);
+    const nameDiv = Util.$('#bk-file-name', root);
+    const importBtn = Util.$('#bk-import', root);
+    if (fileInp) fileInp.onchange = function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      nameDiv.textContent = '已选择：' + file.name + '（' + (file.size / 1024).toFixed(1) + ' KB）';
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          // 兼容：可能是 {data:{...}} 或直接的 {...}
+          const d = parsed.data ? parsed.data : parsed;
+          pendingData = d;
+          importBtn.style.display = 'block';
+          nameDiv.innerHTML += '<br><span style="color:var(--sage-deep)">✓ 文件读取成功，点下方按钮确认导入</span>';
+        } catch (err) {
+          nameDiv.innerHTML = '<span style="color:var(--rose)">✗ 文件格式错误，不是有效的备份文件</span>';
+          importBtn.style.display = 'none';
+          pendingData = null;
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    // 导入：确认
+    if (importBtn) importBtn.onclick = function () {
+      if (!pendingData) { toast('请先选择备份文件'); return; }
+      var n = restore(pendingData);
+      toast('已恢复 ' + n + ' 项数据，即将刷新…');
+      setTimeout(function () { location.reload(); }, 1200);
+    };
+  }
+
+  return { render: render };
+})();
+
 /* ===== 入口：导航切换 + 全局工具 ===== */
 const PAGES = {
   daily: { title: '短视频带货', sub: '阶段打卡 · 商品推进', mod: DailyPlan },
   inspiration: { title: '选题灵感', sub: '爆款采集 · 原创思路', mod: Inspiration },
   creation: { title: 'Vlog创作', sub: '热点融入 · Vlog 文案', mod: Creation },
   review: { title: '内容复盘', sub: '数据分析 · 优化方案', mod: Review },
-  swim: { title: '游泳计划', sub: '次数围度 · 目标追踪', mod: Swim }
+  swim: { title: '游泳计划', sub: '次数围度 · 目标追踪', mod: Swim },
+  backup: { title: '数据备份', sub: '导出存档 · 导入恢复', mod: Backup }
 };
 
 function toast(msg) {
