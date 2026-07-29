@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ECE8E1" />
+  <title>创作工作台 · 自媒体日常</title>
+  <style>
+/* ===== 莫兰迪清新低饱和配色 ===== */
+:root {
+  --bg: #ECE8E1;
+  --bg-2: #E3DDD4;
+  --surface: #F8F5F0;
+  --surface-2: #F1ECE3;
+  --ink: #57514A;
+  --ink-soft: #8C847A;
+  --line: #E1DACB;
+  --line-soft: #ECE6DB;
+
+  --sage: #9DB39A;        /* 主色 鼠尾草绿 */
+  --sage-deep: #7C9679;
+  --sage-soft: #CBD8C4;
+  --rose: #CBA9A4;        /* 灰玫瑰 */
+  --rose-soft: #E7D4D0;
+  --lav: #B0A3C0;         /* 雾紫 */
+  --lav-soft: #DAD2E2;
+  --sand: #D6C1A2;        /* 沙棕 */
+  --sand-soft: #ECE0CE;
+  --blue: #A7BCC4;        /* 雾蓝 */
+  --blue-soft: #D6E0E3;
+
+  --shadow: 0 4px 16px rgba(87, 81, 74, 0.10);
+  --shadow-sm: 0 2px 8px rgba(87, 81, 74, 0.08);
+  --radius: 16px;
+  --radius-sm: 11px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, textarea, select { font-family: inherit; font-size: 14px; color: var(--ink); }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 6px; }
+
+/* ===== 布局：左侧纵向导航 + 内容区 ===== */
+.app { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 78px;
+  flex: 0 0 78px;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 6px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  gap: 6px;
+}
+.brand {
+  width: 46px; height: 46px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--sage), var(--lav));
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  margin-bottom: 14px; box-shadow: var(--shadow-sm);
+}
+.brand svg { width: 26px; height: 26px; }
+.nav-item {
+  width: 100%;
+  border-radius: 14px;
+  padding: 10px 2px 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  color: var(--ink-soft);
+  transition: all .2s;
+  position: relative;
+}
+.nav-item .ico { width: 22px; height: 22px; display: block; }
+.nav-item .lbl { font-size: 10.5px; letter-spacing: .5px; text-align: center; line-height: 1.25; }
+.nav-item.active {
+  background: var(--sage-soft);
+  color: var(--sage-deep);
+  box-shadow: var(--shadow-sm);
+}
+.nav-item.active::before {
+  content: ""; position: absolute; left: 0; top: 18%; bottom: 18%; width: 3px;
+  background: var(--sage-deep); border-radius: 3px;
+}
+.nav-item:active { transform: scale(.94); }
+
+.content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex; flex-direction: column;
+  height: 100vh;
+}
+.topbar {
+  padding: 14px 16px 10px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 5;
+  background: rgba(236, 232, 225, .85);
+  backdrop-filter: blur(8px);
+}
+.topbar h1 { font-size: 18px; margin: 0; font-weight: 600; letter-spacing: .5px; }
+.topbar .sub { font-size: 12px; color: var(--ink-soft); }
+#page-root { flex: 1; overflow-y: auto; padding: 4px 14px 40px; }
+
+/* ===== 通用组件 ===== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.card-title { font-size: 14px; font-weight: 600; margin: 0 0 10px; display: flex; align-items: center; gap: 6px; }
+.card-title .hint { font-weight: 400; font-size: 11.5px; color: var(--ink-soft); margin-left: auto; }
+.card-sub { font-size: 12px; color: var(--ink-soft); margin: 0 0 10px; }
+
+.row { display: flex; gap: 8px; align-items: center; }
+.row.wrap { flex-wrap: wrap; }
+.spread { justify-content: space-between; }
+.grow { flex: 1; min-width: 0; }
+
+.btn {
+  border-radius: var(--radius-sm);
+  padding: 9px 14px;
+  font-size: 13px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  transition: all .15s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+}
+.btn:active { transform: scale(.96); }
+.btn-primary { background: var(--sage); border-color: var(--sage); color: #fff; box-shadow: var(--shadow-sm); }
+.btn-primary:active { background: var(--sage-deep); }
+.btn-rose { background: var(--rose); border-color: var(--rose); color: #fff; }
+.btn-lav { background: var(--lav); border-color: var(--lav); color: #fff; }
+.btn-ghost { background: transparent; }
+.btn-sm { padding: 6px 10px; font-size: 12px; }
+.btn-block { width: 100%; }
+
+.input, .textarea, .select {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  outline: none;
+  transition: border .15s;
+}
+.input:focus, .textarea:focus, .select:focus { border-color: var(--sage); }
+.textarea { resize: vertical; min-height: 70px; line-height: 1.6; }
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 12.5px; color: var(--ink-soft); margin-bottom: 5px; }
+
+/* 标签 / chips */
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 11px; border-radius: 20px; font-size: 12px;
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-soft);
+  transition: all .15s;
+}
+.chip.active { background: var(--sage); border-color: var(--sage); color: #fff; }
+.chip.rose.active { background: var(--rose); border-color: var(--rose); }
+.chip.lav.active { background: var(--lav); border-color: var(--lav); }
+.chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px;
+  background: var(--sage-soft); color: var(--sage-deep);
+}
+.tag.rose { background: var(--rose-soft); color: #a9776f; }
+.tag.lav { background: var(--lav-soft); color: #7d6e92; }
+.tag.sand { background: var(--sand-soft); color: #9a7f55; }
+.tag.blue { background: var(--blue-soft); color: #5f7d86; }
+.tag.muted { background: var(--bg-2); color: var(--ink-soft); }
+
+/* 进度条 */
+.progress { height: 10px; background: var(--surface-2); border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.progress > i { display: block; height: 100%; background: linear-gradient(90deg, var(--sage), var(--sage-deep)); border-radius: 10px; transition: width .4s; }
+.progress-info { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-soft); margin-bottom: 6px; }
+.progress-info b { color: var(--sage-deep); font-size: 15px; }
+
+/* 列表项 */
+.list { display: flex; flex-direction: column; gap: 10px; }
+.item {
+  background: var(--surface-2); border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm); padding: 12px; transition: all .15s;
+}
+.item.current { border-color: var(--sage); box-shadow: 0 0 0 2px var(--sage-soft); }
+.item.done { opacity: .62; }
+.item.done .item-text { text-decoration: line-through; }
+.item-text { cursor: text; outline: none; border-radius: 6px; transition: background .15s; }
+.item-text:hover { background: var(--bg-2); }
+.item-text.editing { background: var(--sage-soft); box-shadow: 0 0 0 2px var(--sage-soft); padding: 2px 4px; }
+.item.archived { background: var(--sand-soft); border-style: dashed; }
+
+/* 勾选框 */
+.check {
+  width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--sage);
+  display: flex; align-items: center; justify-content: center; flex: 0 0 22px;
+  color: #fff; font-size: 14px; transition: all .15s; background: transparent;
+}
+.check.on { background: var(--sage); }
+
+/* 空状态 */
+.empty { text-align: center; color: var(--ink-soft); padding: 30px 10px; font-size: 13px; }
+.empty .em { font-size: 30px; display: block; margin-bottom: 8px; }
+
+/* 图表 */
+.chart-empty { text-align: center; color: var(--ink-soft); padding: 24px; font-size: 12.5px; }
+.line-chart .grid { stroke: var(--line); stroke-width: 1; }
+.line-chart .ytick { fill: var(--ink-soft); font-size: 9px; text-anchor: end; }
+.line-chart .xtick { fill: var(--ink-soft); font-size: 9px; text-anchor: middle; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 8px; }
+.legend-item { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--ink-soft); }
+.legend-item i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+/* 分段输出 */
+.seg { border-left: 3px solid var(--sage); padding: 4px 0 4px 10px; margin-bottom: 10px; }
+.seg.rose { border-color: var(--rose); }
+.seg.lav { border-color: var(--lav); }
+.seg .seg-h { font-size: 12.5px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+.seg .seg-b { font-size: 13px; color: var(--ink); white-space: pre-wrap; }
+
+/* 浮动操作提示 */
+.toast {
+  position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%) translateY(20px);
+  background: var(--ink); color: #fff; padding: 9px 18px; border-radius: 22px; font-size: 13px;
+  opacity: 0; pointer-events: none; transition: all .25s; z-index: 50; box-shadow: var(--shadow);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* 统计数字块 */
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat {
+  background: var(--surface-2); border: 1px solid var(--line-soft); border-radius: var(--radius-sm);
+  padding: 12px 8px; text-align: center;
+}
+.stat .num { font-size: 22px; font-weight: 700; color: var(--sage-deep); }
+.stat .num.rose { color: var(--rose); }
+.stat .num.lav { color: var(--lav); }
+.stat .cap { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+
+/* 尺寸/对比行 */
+.metric-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 0; border-bottom: 1px dashed var(--line);
+}
+.metric-row:last-child { border-bottom: none; }
+.metric-row .name { font-size: 13px; }
+.metric-row .vals { font-size: 13px; text-align: right; }
+.metric-row .vals b { color: var(--ink); }
+.metric-row .gap { font-size: 11px; margin-left: 8px; }
+.gap.good { color: var(--sage-deep); }
+.gap.bad { color: var(--rose); }
+
+/* 复制按钮 */
+.copy-btn { font-size: 11px; color: var(--sage-deep); border: 1px solid var(--sage-soft); border-radius: 8px; padding: 3px 8px; }
+.copy-btn:active { background: var(--sage-soft); }
+
+/* 小屏微调 */
+@media (max-width: 360px) {
+  .sidebar { width: 70px; flex-basis: 70px; }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav class="sidebar" id="sidebar">
+      <div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.6C13.4 5.5 17 8 17 12a7 7 0 0 1-6 8Z"/><path d="M12 12v8"/></svg></div>
+      <button class="nav-item" data-page="daily"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="lbl">短视频带货</span></button>
+      <button class="nav-item" data-page="inspiration"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-1 1.5-2 1.5-3.5A6 6 0 0 0 6 8c0 1 .5 2 1.5 3.5.8.8 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span class="lbl">选题灵感</span></button>
+      <button class="nav-item" data-page="creation"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 4v16"/><path d="M18 4v16"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">Vlog创作</span></button>
+      <button class="nav-item" data-page="review"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M11 16V8"/><path d="M15 16v-3"/><path d="M19 16v-7"/></svg><span class="lbl">内容复盘</span></button>
+      <button class="nav-item" data-page="swim"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15h20"/><path d="M2 19h20"/><path d="M8 12a4 4 0 0 1 8 0"/></svg><span class="lbl">游泳计划</span></button>
+    </nav>
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">短视频带货</h1>
+          <div class="sub" id="page-sub"></div>
+        </div>
+      </header>
+      <section id="page-root"></section>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+/* 全局存储工具：基于 localStorage 的轻量封装 */
+const Store = {
+  prefix: 'wb_',
+  get(key, def) {
+    try {
+      const raw = localStorage.getItem(this.prefix + key);
+      return raw === null ? def : JSON.parse(raw);
+    } catch (e) {
+      return def;
+    }
+  },
+  set(key, val) {
+    try {
+      localStorage.setItem(this.prefix + key, JSON.stringify(val));
+    } catch (e) {
+      console.warn('Store.set failed', e);
+    }
+  },
+  remove(key) {
+    localStorage.removeItem(this.prefix + key);
+  }
+};
+
+/* 通用工具 */
+const Util = {
+  uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  },
+  today() {
+    const d = new Date();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${m}-${day}`;
+  },
+  fmtDate(d) {
+    const dt = d ? new Date(d) : new Date();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const day = String(dt.getDate()).padStart(2, '0');
+    return `${dt.getFullYear()}-${m}-${day}`;
+  },
+  daysAgo(n) {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    return this.fmtDate(d);
+  },
+  daysBetween(a, b) {
+    const da = new Date(a), db = new Date(b);
+    return Math.round((db - da) / 86400000);
+  },
+  escape(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  },
+  $(sel, root = document) {
+    return root.querySelector(sel);
+  },
+  $$(sel, root = document) {
+    return Array.from(root.querySelectorAll(sel));
+  }
+};
+
+
+/* 轻量 SVG 折线图工具：不依赖任何外部库，自适应宽度 */
+const Chart = {
+  /**
+   * 渲染多系列折线图
+   * @param {HTMLElement} container 容器
+   * @param {Object} opt {labels:[], series:[{name,color,data:[]}], height, unit, yMin, yMax}
+   */
+  line(container, opt) {
+    const labels = opt.labels || [];
+    const series = opt.series || [];
+    const H = opt.height || 200;
+    const W = 360;
+    const padL = 38, padR = 12, padT = 14, padB = 26;
+    const innerW = W - padL - padR;
+    const innerH = H - padT - padB;
+
+    if (labels.length === 0) {
+      container.innerHTML = '<div class="chart-empty">暂无数据，先记录几条吧～</div>';
+      return;
+    }
+
+    // 计算 y 轴范围
+    let allVals = [];
+    series.forEach(s => s.data.forEach(v => { if (v != null && !isNaN(v)) allVals.push(v); }));
+    let yMin = opt.yMin != null ? opt.yMin : (allVals.length ? Math.min(...allVals) : 0);
+    let yMax = opt.yMax != null ? opt.yMax : (allVals.length ? Math.max(...allVals) : 1);
+    if (yMin === yMax) { yMax = yMin + 1; }
+    // 留白
+    const range = yMax - yMin;
+    yMin = opt.yMin != null ? opt.yMin : Math.max(0, yMin - range * 0.15);
+    yMax = opt.yMax != null ? opt.yMax : yMax + range * 0.15;
+
+    const xAt = i => padL + (labels.length === 1 ? innerW / 2 : (innerW * i) / (labels.length - 1));
+    const yAt = v => padT + innerH - ((v - yMin) / (yMax - yMin)) * innerH;
+
+    // y 轴网格（4 条）
+    let grid = '';
+    const ticks = 4;
+    for (let t = 0; t <= ticks; t++) {
+      const val = yMin + ((yMax - yMin) * t) / ticks;
+      const y = yAt(val);
+      grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" class="grid"/>`;
+      grid += `<text x="${padL - 5}" y="${(y + 3).toFixed(1)}" class="ytick">${this._fmt(val, opt.unit)}</text>`;
+    }
+
+    // x 轴标签（最多显示 6 个，避免拥挤）
+    let xlabels = '';
+    const step = Math.ceil(labels.length / 6);
+    labels.forEach((lb, i) => {
+      if (i % step === 0 || i === labels.length - 1) {
+        xlabels += `<text x="${xAt(i).toFixed(1)}" y="${H - 8}" class="xtick">${lb}</text>`;
+      }
+    });
+
+    // 折线 + 点
+    let paths = '';
+    series.forEach(s => {
+      let pts = [];
+      s.data.forEach((v, i) => {
+        if (v == null || isNaN(v)) return;
+        pts.push(`${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`);
+      });
+      if (pts.length) {
+        paths += `<polyline points="${pts.join(' ')}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+        s.data.forEach((v, i) => {
+          if (v == null || isNaN(v)) return;
+          paths += `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="2.6" fill="${s.color}"/>`;
+        });
+      }
+    });
+
+    // 图例
+    let legend = '';
+    series.forEach(s => {
+      legend += `<span class="legend-item"><i style="background:${s.color}"></i>${Util.escape(s.name)}</span>`;
+    });
+
+    container.innerHTML =
+      `<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet" class="line-chart">${grid}${paths}${xlabels}</svg>` +
+      (legend ? `<div class="legend">${legend}</div>` : '');
+  },
+
+  _fmt(v, unit) {
+    if (v == null || isNaN(v)) return '-';
+    let s;
+    if (Math.abs(v) >= 10000) s = (v / 10000).toFixed(1) + 'w';
+    else if (Math.abs(v) >= 1000) s = (v / 1000).toFixed(1) + 'k';
+    else if (Number.isInteger(v)) s = String(v);
+    else s = v.toFixed(1);
+    return unit ? s + unit : s;
+  }
+};
+
+
+/* ===== 页面 1：每日计划（短视频带货） ===== */
+const DailyPlan = (function () {
+  const STAGES = ['已接商品', '待写文案', '拍摄计划', '剪辑计划', '待发布视频', '待结算视频', '已完结视频'];
+
+  function alignStages(d) {
+    // 把已存储 stages 对齐到最新 STAGES 定义（新增/缺漏阶段时兜底）
+    d.stages = STAGES.map(function (name) {
+      var ex = d.stages.find(function (s) { return s.name === name; });
+      return ex ? ex : { name: name, items: [] };
+    });
+    // 旧数据兼容：非归档阶段里 done:true 的项（旧逻辑在最后阶段打勾），迁移到归档阶段
+    var arc = d.stages[d.stages.length - 1];
+    d.stages.forEach(function (st) {
+      if (st === arc) return;
+      var moved = st.items.filter(function (it) { return it.done; });
+      if (moved.length) {
+        moved.forEach(function (it) { it.done = true; });
+        arc.items = arc.items.concat(moved);
+        st.items = st.items.filter(function (it) { return !it.done; });
+      }
+    });
+  }
+
+  function load() {
+    let d = Store.get('daily_v2', null);
+    if (!d) {
+      d = { date: Util.today(), stages: STAGES.map(s => ({ name: s, items: [] })) };
+      Store.set('daily_v2', d);
+    }
+    alignStages(d);
+    // 日期切换：未完成项顺延到新的一天，已完成/归档项清掉
+    if (d.date !== Util.today()) {
+      d.stages.forEach(st => {
+        st.items = st.items.filter(it => !it.done);
+      });
+      d.date = Util.today();
+      Store.set('daily_v2', d);
+    }
+    return d;
+  }
+  function save(d) { Store.set('daily_v2', d); }
+
+  function loadTemplates() { return Store.get('daily_templates_v2', []); }
+  function saveTemplates(t) { Store.set('daily_templates_v2', t); }
+
+  function currentStage(d) {
+    for (let i = 0; i < d.stages.length; i++) {
+      if (d.stages[i].items.length === 0) continue;
+      if (d.stages[i].items.some(it => !it.done)) return i;
+    }
+    return -1; // 全部完成
+  }
+
+  function render(root) {
+    let d = load();
+
+    root.innerHTML =
+      '<div id="dp-stages"></div>' +
+      '<div class="card">' +
+        '<div class="card-title">任务模板 <span class="hint">保存常用阶段+条目组合</span></div>' +
+        '<div class="row" style="margin-bottom:10px">' +
+          '<input class="input grow" id="dp-tpl-name" placeholder="模板名称，如「带货日」" />' +
+          '<button class="btn btn-lav" id="dp-tpl-save">保存当前</button>' +
+        '</div>' +
+        '<div class="list" id="dp-tpl-list"></div>' +
+      '</div>';
+
+    const stagesEl = Util.$('#dp-stages', root);
+    const tplEl = Util.$('#dp-tpl-list', root);
+
+    function paintStages() {
+      const ci = currentStage(d);
+      stagesEl.innerHTML = d.stages.map(function (st, si) {
+        const isCur = si === ci;
+        const allDone = st.items.length > 0 && st.items.every(function (i) { return i.done; });
+        const doneCount = st.items.filter(function (i) { return i.done; }).length;
+        return '<div class="card" style="' + (isCur ? 'border-color:var(--sage);box-shadow:0 0 0 2px var(--sage-soft);' : (allDone ? 'opacity:.7;' : '')) + '">' +
+          '<div class="row spread" style="margin-bottom:8px">' +
+            '<div class="row" style="gap:6px">' +
+              (allDone ? '<span class="tag">✓</span>' : (isCur ? '<span class="tag">进行中</span>' : '<span class="tag muted">' + (si+1) + '</span>')) +
+              '<b style="font-size:15px">' + Util.escape(st.name) + '</b>' +
+              (st.items.length ? '<span style="font-size:11px;color:var(--ink-soft)">' + doneCount + '/' + st.items.length + '</span>' : '') +
+            '</div>' +
+            '<button class="btn btn-sm btn-primary" data-add="' + si + '">+ 添加</button>' +
+          '</div>' +
+          (function () {
+            var isArchive = si === d.stages.length - 1;
+            if (!st.items.length) {
+              return '<div class="list" data-list="' + si + '"><div class="empty" style="padding:8px;font-size:12px">' + (isArchive ? '还没有完成的视频' : '还没有条目') + '</div></div>';
+            }
+            return '<div class="list" data-list="' + si + '">' + st.items.map(function (it) {
+              if (isArchive) {
+                // 归档阶段：纯展示，无勾选框、无任务交互（可点文字改名、可移动到其他阶段）
+                return '<div class="item archived" data-id="' + it.id + '" style="padding:9px 10px">' +
+                  '<div class="row">' +
+                    '<span class="tag muted">已归档</span>' +
+                    '<span class="grow item-text" data-edit="' + it.id + '" style="font-size:13px">' + Util.escape(it.text) + '</span>' +
+                    (it.priority === 'important' ? '<span class="tag rose">重要</span>' : '') +
+                    '<button class="copy-btn" data-move="' + it.id + '" style="border-color:var(--line)">移动</button>' +
+                  '</div>' +
+                '</div>';
+              }
+              return '<div class="item ' + (it.done ? 'done' : '') + '" data-id="' + it.id + '" style="padding:9px 10px">' +
+                '<div class="row">' +
+                  '<button class="check ' + (it.done ? 'on' : '') + '" data-toggle="' + it.id + '">' + (it.done ? '✓' : '') + '</button>' +
+                  '<span class="grow item-text" data-edit="' + it.id + '" style="font-size:13px">' + Util.escape(it.text) + '</span>' +
+                  (it.priority === 'important' ? '<span class="tag rose">重要</span>' : '') +
+                  '<button class="copy-btn" data-pri="' + it.id + '" style="border-color:var(--line)">' + (it.priority === 'important' ? '重要' : '普通') + '</button>' +
+                  '<button class="copy-btn" data-del="' + it.id + '" style="border-color:var(--rose-soft);color:var(--rose)">删</button>' +
+                '</div>' +
+              '</div>';
+            }).join('') + '</div>';
+          })() +
+          '<div class="row" style="margin-top:6px;gap:6px">' +
+            '<input class="input" data-quick="' + si + '" placeholder="快速添加条目，回车确认" style="font-size:12px;padding:7px 10px" />' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      // 绑定添加按钮
+      Util.$$('[data-add]', stagesEl).forEach(function (btn) {
+        btn.onclick = function () {
+          var si = Number(btn.dataset.add);
+          openAddBox(si);
+        };
+      });
+      // 绑定快速输入
+      Util.$$('[data-quick]', stagesEl).forEach(function (inp) {
+        inp.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            var si = Number(inp.dataset.quick);
+            var text = inp.value.trim();
+            if (!text) return;
+            d.stages[si].items.push({ id: Util.uid(), text: text, done: false, priority: 'normal' });
+            save(d); paintAll();
+          }
+        });
+      });
+      // 勾选：打勾后自动推到下一阶段（流水线推进）
+      Util.$$('[data-toggle]', stagesEl).forEach(function (btn) {
+        btn.onclick = function () {
+          var id = btn.dataset.toggle;
+          // 找到条目所在阶段
+          var fromSi = -1, item = null;
+          d.stages.forEach(function (st, si) {
+            st.items.forEach(function (it) {
+              if (it.id === id) { fromSi = si; item = it; }
+            });
+          });
+          if (!item) return;
+          if (fromSi < d.stages.length - 1) {
+            // 不是最后阶段：从当前阶段移除，加到下一阶段
+            var isArchive = (fromSi + 1 === d.stages.length - 1);
+            d.stages[fromSi].items = d.stages[fromSi].items.filter(function (it) { return it.id !== id; });
+            item.done = isArchive ? true : false; // 进入「已完结视频」即视为完成归档
+            d.stages[fromSi + 1].items.push(item);
+            save(d); paintAll();
+            toast(isArchive ? ('📦 已归档：' + item.text) : ('「' + item.text + '」→ ' + d.stages[fromSi + 1].name));
+          } else {
+            // 最后阶段（剪辑计划）：打勾 = 完成
+            item.done = !item.done;
+            save(d); paintAll();
+            toast(item.done ? '✅ 完成：' + item.text : '取消完成');
+          }
+        };
+      });
+      // 优先级
+      Util.$$('[data-pri]', stagesEl).forEach(function (btn) {
+        btn.onclick = function () {
+          var id = btn.dataset.pri;
+          d.stages.forEach(function (st) {
+            st.items.forEach(function (it) {
+              if (it.id === id) it.priority = it.priority === 'important' ? 'normal' : 'important';
+            });
+          });
+          save(d); paintAll();
+        };
+      });
+      // 删除
+      Util.$$('[data-del]', stagesEl).forEach(function (btn) {
+        btn.onclick = function () {
+          var id = btn.dataset.del;
+          d.stages.forEach(function (st) {
+            st.items = st.items.filter(function (it) { return it.id !== id; });
+          });
+          save(d); paintAll();
+        };
+      });
+      // 内联编辑条目名称（点击文字即可修改，回车保存 / Esc 取消）
+      Util.$$('[data-edit]', stagesEl).forEach(function (span) {
+        span.onclick = function () {
+          if (span.getAttribute('contenteditable') === 'true') return;
+          var id = span.dataset.edit;
+          var item = null;
+          d.stages.forEach(function (st) { st.items.forEach(function (it) { if (it.id === id) item = it; }); });
+          if (!item) return;
+          span.setAttribute('contenteditable', 'true');
+          span.classList.add('editing');
+          var range = document.createRange();
+          range.selectNodeContents(span);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          var finished = false;
+          function finish() {
+            if (finished) return; finished = true;
+            span.removeAttribute('contenteditable');
+            span.classList.remove('editing');
+            var txt = span.innerText.replace(/\n/g, '').trim();
+            if (txt) { item.text = txt; save(d); }
+            else { span.innerText = item.text; }
+          }
+          span.onblur = finish;
+          span.onkeydown = function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); span.blur(); }
+            else if (e.key === 'Escape') { span.innerText = item.text; span.blur(); }
+          };
+        };
+      });
+      // 归档阶段：移动到其他阶段（用户自选目标）
+      Util.$$('[data-move]', stagesEl).forEach(function (btn) {
+        btn.onclick = function () {
+          var id = btn.dataset.move;
+          var item = null;
+          var arc = d.stages[d.stages.length - 1];
+          arc.items.forEach(function (it) { if (it.id === id) item = it; });
+          if (!item) return;
+          var sel = document.createElement('select');
+          sel.className = 'select';
+          sel.style.cssText = 'font-size:11px;padding:4px 6px;max-width:130px';
+          sel.innerHTML = '<option value="">移动到…</option>' + d.stages.slice(0, d.stages.length - 1).map(function (st, i) {
+            return '<option value="' + i + '">' + Util.escape(st.name) + '</option>';
+          }).join('');
+          btn.parentNode.replaceChild(sel, btn);
+          setTimeout(function () { sel.focus(); }, 10);
+          var finished = false;
+          sel.onchange = function () {
+            if (finished) return; finished = true;
+            var ti = Number(sel.value);
+            if (isNaN(ti)) { paintAll(); return; }
+            arc.items = arc.items.filter(function (it) { return it.id !== id; });
+            item.done = false; // 移回流水线，恢复为未完成任务
+            d.stages[ti].items.push(item);
+            save(d); paintAll();
+            toast('已移动：' + item.text + ' → ' + d.stages[ti].name);
+          };
+          sel.onblur = function () {
+            if (finished) return; // 已选择则不再还原
+            paintAll(); // 未选择：还原为「移动」按钮
+          };
+        };
+      });
+    }
+
+    function openAddBox(si) {
+      // 弹出内联输入框
+      var existing = Util.$('#dp-addbox', root);
+      if (existing) existing.remove();
+      var box = document.createElement('div');
+      box.id = 'dp-addbox';
+      box.className = 'card';
+      box.style.cssText = 'border-color:var(--sage);box-shadow:0 0 0 2px var(--sage-soft)';
+      box.innerHTML =
+        '<div class="row spread" style="margin-bottom:8px">' +
+          '<b>添加到「' + d.stages[si].name + '」</b>' +
+          '<button class="btn btn-ghost btn-sm" id="dp-addbox-close">✕</button>' +
+        '</div>' +
+        '<div class="row" style="gap:8px;margin-bottom:8px">' +
+          '<input class="input grow" id="dp-add-text" placeholder="条目内容，如：面膜/袜子/厨房纸" />' +
+          '<select class="select" id="dp-add-pri" style="width:90px"><option value="normal">普通</option><option value="important">重要</option></select>' +
+        '</div>' +
+        '<div class="row" style="gap:8px">' +
+          '<button class="btn btn-primary grow" id="dp-add-confirm">+ 添加</button>' +
+          '<button class="btn btn-ghost" id="dp-add-more">继续添加</button>' +
+        '</div>';
+      // 插入到 stagesEl 之后（不在其内部，避免被 paintStages 覆盖）
+      stagesEl.parentNode.insertBefore(box, stagesEl.nextSibling);
+      var textInp = Util.$('#dp-add-text', root);
+      setTimeout(function(){ textInp.focus(); }, 50);
+      function doAdd(keep) {
+        var text = textInp.value.trim();
+        if (!text) { toast('请输入内容'); return; }
+        d.stages[si].items.push({ id: Util.uid(), text: text, done: false, priority: Util.$('#dp-add-pri', root).value });
+        save(d);
+        textInp.value = '';
+        // 仅重绘阶段，不移除 box（box 在 stagesEl 外面不会被覆盖）
+        paintStages();
+        if (!keep) box.remove();
+        else { textInp.focus(); toast('已添加，继续'); }
+      }
+      Util.$('#dp-add-confirm', root).onclick = function () { doAdd(false); };
+      Util.$('#dp-add-more', root).onclick = function () { doAdd(true); };
+      Util.$('#dp-addbox-close', root).onclick = function () { box.remove(); };
+      textInp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          if (e.shiftKey) doAdd(true); else doAdd(false);
+        }
+      });
+    }
+
+    function paintTemplates() {
+      var tpls = loadTemplates();
+      if (!tpls.length) {
+        tplEl.innerHTML = '<div class="empty" style="padding:14px"><span class="em">📦</span>还没有模板，把常用阶段条目存成模板吧</div>';
+        return;
+      }
+      tplEl.innerHTML = tpls.map(function (tp) {
+        return '<div class="item"><div class="row spread"><div class="grow"><b>' + Util.escape(tp.name) + '</b><div style="font-size:11.5px;color:var(--ink-soft)">' + tp.stages.map(function (s) { return s.name + '(' + s.items.length + ')'; }).join(' · ') + '</div></div><div class="row"><button class="btn btn-sm btn-primary" data-apply="' + tp.id + '">应用</button><button class="btn btn-sm btn-ghost" data-tpdel="' + tp.id + '" style="color:var(--rose)">删</button></div></div></div>';
+      }).join('');
+      Util.$$('[data-apply]', tplEl).forEach(function (b) {
+        b.onclick = function () {
+          var tp = tpls.filter(function (x) { return x.id === b.dataset.apply; })[0];
+          if (!tp) return;
+          tp.stages.forEach(function (ts, i) {
+            if (d.stages[i]) {
+              ts.items.forEach(function (it) {
+                d.stages[i].items.push({ id: Util.uid(), text: it, done: false, priority: 'normal' });
+              });
+            }
+          });
+          save(d); paintAll();
+          toast('已应用模板：' + tp.name);
+        };
+      });
+      Util.$$('[data-tpdel]', tplEl).forEach(function (b) {
+        b.onclick = function () {
+          saveTemplates(loadTemplates().filter(function (x) { return x.id !== b.dataset.tpdel; }));
+          paintTemplates();
+        };
+      });
+    }
+
+    // 保存模板
+    Util.$('#dp-tpl-save', root).onclick = function () {
+      var nameInp = Util.$('#dp-tpl-name', root);
+      var name = nameInp.value.trim() || ('模板' + (loadTemplates().length + 1));
+      var stages = d.stages.map(function (st) {
+        return { name: st.name, items: st.items.map(function (i) { return i.text; }) };
+      });
+      var hasItems = stages.some(function (s) { return s.items.length > 0; });
+      if (!hasItems) { toast('当前没有条目可保存'); return; }
+      var tpls = loadTemplates();
+      tpls.push({ id: Util.uid(), name: name, stages: stages });
+      saveTemplates(tpls);
+      nameInp.value = '';
+      paintTemplates();
+      toast('模板已保存：' + name);
+    };
+
+    function paintAll() { paintStages(); }
+    paintAll();
+    paintTemplates();
+  }
+
+  return { render: render };
+})();
+
+/* ===== 页面 2：选题灵感 ===== */
+const Inspiration = (function () {
+  // 爆款种子库（模拟各平台当日热门，含逐条分析）
+  const SEED = [
+    { platform: '抖音', title: '下班后在出租屋给自己做一顿饭的治愈瞬间', play: 2380000, d: 0, hot: '反差感+慢生活', pain: '打工人天天外卖，渴望好好吃饭却没精力', idea: '拍「国企下班 30 分钟低成本做饭」系列，强调一个人也要好好生活的松弛感' },
+    { platform: '小红书', title: '沪漂租房改造｜300 块让出租屋变温柔', play: 1560000, d: 1, hot: '低预算改造+归属感', pain: '租房党想布置又怕押金/怕浪费钱', idea: '做「租房不踩坑改造」第 N 弹，列出可带走的好物清单' },
+    { platform: 'B站', title: '国企打工人的真实一天 vlog', play: 980000, d: 2, hot: '职业揭秘+真实感', pain: '外界对国企有滤镜，想看真实日常', idea: '用「打破国企滤镜」角度拍一天，穿插真实吐槽但不过界' },
+    { platform: '抖音', title: '一个人住怎么对抗 loneliness 的夜晚', play: 3120000, d: 1, hot: '情绪共鸣+陪伴感', pain: '独居青年的孤独被精准戳中', idea: '拍「独居夜晚固定仪式」：泡脚/看书/热牛奶，温柔不矫情' },
+    { platform: '小红书', title: '工资到账先存多少？普通人的存钱法', play: 1240000, d: 3, hot: '搞钱焦虑+可复制', pain: '想存钱但不知道从哪开始', idea: '做「沪漂国企党月度账单」真实公开，给同龄人参考' },
+    { platform: 'B站', title: '通勤 1 小时都在想什么', play: 760000, d: 5, hot: '城市孤独叙事', pain: '通勤时间被浪费的虚无感', idea: '拍上海地铁通勤碎片+碎碎念，记录城市里的小确幸' },
+    { platform: '抖音', title: '爸妈来上海住一周，我重新当回小孩', play: 1890000, d: 2, hot: '亲情+代际反差', pain: '在外地想家、和父母相处模式变化', idea: '拍「爸妈来沪」系列，展现沪漂家庭真实温情' },
+    { platform: '小红书', title: '工作了几年，我戒掉了假装努力', play: 1430000, d: 0, hot: '自我成长+清醒感', pain: '内卷疲惫，想躺平又焦虑', idea: '写「92 年打工人的清醒时刻」图文/视频，真实不鸡汤' },
+    { platform: 'B站', title: '周末半天citywalk，上海被忽略的角落', play: 640000, d: 4, hot: '城市探索+松弛', pain: '周末不知道去哪、怕人多', idea: '做「上海冷门散步路线」合集，本地人才知道的宝藏地' }
+  ];
+
+  const URL_MAP = { '抖音': 'https://www.douyin.com/', '小红书': 'https://www.xiaohongshu.com/', 'B站': 'https://www.bilibili.com/' };
+
+  // 原视频链接：手动填了真实视频链接（非平台首页）则直接用；否则按标题在对应平台搜索
+  function originalUrl(t) {
+    const homepages = Object.values(URL_MAP);
+    if (t.url && !homepages.includes(t.url)) return t.url;
+    const kw = encodeURIComponent(t.title || '');
+    if (t.platform === '抖音') return 'https://www.douyin.com/search/' + kw;
+    if (t.platform === '小红书') return 'https://www.xiaohongshu.com/search?keyword=' + kw;
+    if (t.platform === 'B站') return 'https://search.bilibili.com/all?keyword=' + kw;
+    return t.url || '#';
+  }
+
+  function load() { return Store.get('insp_topics', []); }
+  function save(list) { Store.set('insp_topics', list); }
+  function lastCollect() { return Store.get('insp_last', ''); }
+  function setLast(d) { Store.set('insp_last', d); }
+
+  // 每日 9:00 自动采集
+  function autoCollectIfNeeded() {
+    const now = new Date();
+    const after9 = now.getHours() >= 9;
+    const today = Util.today();
+    if (after9 && lastCollect() !== today) {
+      collect(true);
+    }
+  }
+
+  function collect(silent) {
+    const today = Util.today();
+    const list = load();
+    let added = 0;
+    SEED.forEach(s => {
+      const exists = list.some(t => t.title === s.title && t.collectedAt === today);
+      if (!exists) {
+        list.unshift({
+          id: Util.uid(), platform: s.platform, title: s.title,
+          play: s.play, publishDate: Util.daysAgo(s.d),
+          hot: s.hot, pain: s.pain, idea: s.idea,
+          url: URL_MAP[s.platform], status: '灵感', fav: false, archived: false,
+          collectedAt: today
+        });
+        added++;
+      }
+    });
+    save(list);
+    setLast(today);
+    if (!silent) toast('已采集 ' + added + ' 条当日爆款');
+  }
+
+  function render(root) {
+    autoCollectIfNeeded();
+    const list = load();
+
+    root.innerHTML = `
+      <div class="card">
+        <div class="row spread">
+          <div>
+            <div class="card-title" style="margin:0">当日爆款采集</div>
+            <div class="card-sub" style="margin:2px 0 0">每日 9:00 自动更新 · 上次：${lastCollect() || '暂无'}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="insp-collect">🔄 立即采集</button>
+        </div>
+        <button class="btn btn-ghost btn-sm btn-block" id="insp-add-toggle" style="margin-top:10px">✍️ 手动新增选题</button>
+        <div id="insp-add" style="display:none;margin-top:10px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">筛选</div>
+        <div class="field"><div class="chip-row" id="f-platform">
+          <span class="chip active" data-v="全部">全部</span>
+          <span class="chip" data-v="抖音">抖音</span>
+          <span class="chip" data-v="小红书">小红书</span>
+          <span class="chip" data-v="B站">B站</span>
+        </div></div>
+        <div class="row" style="gap:8px">
+          <select class="select grow" id="f-play">
+            <option value="全部">全部播放量</option>
+            <option value="100w">100w+</option>
+            <option value="10w">10w+</option>
+            <option value="1w">1w+</option>
+          </select>
+          <select class="select grow" id="f-time">
+            <option value="全部">全部时间</option>
+            <option value="0">今日</option>
+            <option value="3">近 3 天</option>
+            <option value="7">近 7 天</option>
+          </select>
+        </div>
+        <div class="row" style="gap:8px;margin-top:8px">
+          <select class="select grow" id="f-status">
+            <option value="全部">全部状态</option>
+            <option value="灵感">未标记</option>
+            <option value="待拍摄">待拍摄</option>
+            <option value="已拍摄">已拍摄</option>
+            <option value="fav">已收藏</option>
+          </select>
+          <input class="input grow" id="f-search" placeholder="搜索关键词…" />
+        </div>
+        <label class="row" style="margin-top:10px;font-size:12.5px;color:var(--ink-soft)">
+          <input type="checkbox" id="f-arch" /> 显示已归档
+        </label>
+      </div>
+
+      <div class="list" id="insp-list"></div>
+
+      <div class="card">
+        <button class="btn btn-ghost btn-block" id="insp-history-toggle">📚 历史采集存档（按日期）</button>
+        <div id="insp-history" style="display:none;margin-top:10px"></div>
+      </div>
+    `;
+
+    const filters = { platform: '全部', play: '全部', time: '全部', status: '全部', search: '', arch: false };
+    const listEl = Util.$('#insp-list', root);
+
+    Util.$('#insp-collect', root).onclick = () => { collect(false); refresh(); };
+    Util.$('#insp-add-toggle', root).onclick = () => {
+      const box = Util.$('#insp-add', root);
+      const open = box.style.display === 'none';
+      box.style.display = open ? 'block' : 'none';
+      if (open && !box.dataset.built) {
+        box.dataset.built = '1';
+        box.innerHTML = `
+          <div class="field"><label>平台</label><select class="select" id="a-pl">
+            <option>抖音</option><option>小红书</option><option>B站</option></select></div>
+          <div class="field"><label>标题</label><input class="input" id="a-title" placeholder="选题标题" /></div>
+          <div class="row" style="gap:8px">
+            <div class="grow field"><label>播放量</label><input class="input" id="a-play" type="number" placeholder="如 1200000" /></div>
+            <div class="grow field"><label>发布日期</label><input class="input" id="a-date" type="date" value="${Util.today()}" /></div>
+          </div>
+          <div class="field"><label>① 爆火核心</label><textarea class="textarea" id="a-hot"></textarea></div>
+          <div class="field"><label>② 观众痛点</label><textarea class="textarea" id="a-pain"></textarea></div>
+          <div class="field"><label>③ 原创创作思路</label><textarea class="textarea" id="a-idea"></textarea></div>
+          <div class="field"><label>原视频链接</label><input class="input" id="a-url" placeholder="https://…" /></div>
+          <button class="btn btn-primary btn-block" id="a-submit">保存到选题库</button>
+        `;
+        Util.$('#a-submit', box).onclick = () => {
+          const title = Util.$('#a-title', box).value.trim();
+          if (!title) { toast('请填写标题'); return; }
+          const list = load();
+          list.unshift({
+            id: Util.uid(), platform: Util.$('#a-pl', box).value, title,
+            play: Number(Util.$('#a-play', box).value) || 0,
+            publishDate: Util.$('#a-date', box).value || Util.today(),
+            hot: Util.$('#a-hot', box).value.trim(), pain: Util.$('#a-pain', box).value.trim(),
+            idea: Util.$('#a-idea', box).value.trim(), url: Util.$('#a-url', box).value.trim() || URL_MAP[Util.$('#a-pl', box).value],
+            status: '灵感', fav: false, archived: false, collectedAt: Util.today()
+          });
+          save(list);
+          box.style.display = 'none';
+          refresh();
+          toast('选题已入库');
+        };
+      }
+    };
+
+    // 筛选交互
+    Util.$$('#f-platform .chip', root).forEach(c => c.onclick = () => {
+      Util.$$('#f-platform .chip', root).forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      filters.platform = c.dataset.v;
+      paint();
+    });
+    Util.$('#f-play', root).onchange = e => { filters.play = e.target.value; paint(); };
+    Util.$('#f-time', root).onchange = e => { filters.time = e.target.value; paint(); };
+    Util.$('#f-status', root).onchange = e => { filters.status = e.target.value; paint(); };
+    Util.$('#f-search', root).oninput = e => { filters.search = e.target.value.trim(); paint(); };
+    Util.$('#f-arch', root).onchange = e => { filters.arch = e.target.checked; paint(); };
+
+    function pass(t) {
+      if (!filters.arch && t.archived) return false;
+      if (filters.platform !== '全部' && t.platform !== filters.platform) return false;
+      if (filters.play !== '全部') {
+        const min = { '100w': 1e6, '10w': 1e5, '1w': 1e4 }[filters.play];
+        if (t.play < min) return false;
+      }
+      if (filters.time !== '全部') {
+        const days = Number(filters.time);
+        if (Util.daysBetween(t.publishDate, Util.today()) > days) return false;
+      }
+      if (filters.status === 'fav' && !t.fav) return false;
+      if (['灵感', '待拍摄', '已拍摄'].includes(filters.status) && t.status !== filters.status) return false;
+      if (filters.search && !(t.title + t.hot + t.pain + t.idea).includes(filters.search)) return false;
+      return true;
+    }
+
+    function paint() {
+      const all = load().filter(pass);
+      if (!all.length) {
+        listEl.innerHTML = '<div class="empty"><span class="em">🔍</span>没有匹配的选题，换个筛选或先采集</div>';
+        return;
+      }
+      listEl.innerHTML = all.map(t => `
+        <div class="card" data-id="${t.id}" style="margin-bottom:12px">
+          <div class="row spread" style="margin-bottom:6px">
+            <span class="tag ${t.platform === '抖音' ? 'rose' : t.platform === '小红书' ? 'lav' : 'blue'}">${t.platform}</span>
+            <span style="font-size:11.5px;color:var(--ink-soft)">▶ ${fmtPlay(t.play)} · ${t.publishDate}</span>
+          </div>
+          <div style="font-weight:600;margin-bottom:8px">${Util.escape(t.title)}</div>
+          <div class="seg"><div class="seg-h">① 爆火核心</div><div class="seg-b">${Util.escape(t.hot || '—')}</div></div>
+          <div class="seg rose"><div class="seg-h">② 观众痛点</div><div class="seg-b">${Util.escape(t.pain || '—')}</div></div>
+          <div class="seg lav"><div class="seg-h">③ 原创创作思路</div><div class="seg-b">${Util.escape(t.idea || '—')}</div></div>
+          <div class="row wrap" style="margin-top:8px;gap:6px">
+            <a class="btn btn-sm" href="${Util.escape(originalUrl(t))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">🔗 看原视频</a>
+            <button class="btn btn-sm ${t.fav ? 'btn-rose' : 'btn-ghost'}" data-act="fav">${t.fav ? '★ 已收藏' : '☆ 收藏'}</button>
+            <button class="btn btn-sm btn-ghost" data-act="status">${t.status === '已拍摄' ? '✅ 已拍摄' : t.status === '待拍摄' ? '🎥 待拍摄' : '标记拍摄'}</button>
+            <button class="btn btn-sm btn-ghost" data-act="arch">${t.archived ? '↩ 取消归档' : '📥 归档'}</button>
+            <button class="btn btn-sm btn-ghost" data-act="del" style="color:var(--rose)">删除</button>
+          </div>
+        </div>
+      `).join('');
+      bindCards();
+    }
+
+    function bindCards() {
+      Util.$$('#insp-list .card', root).forEach(card => {
+        const id = card.dataset.id;
+        const list = load();
+        const t = list.find(x => x.id === id);
+        if (!t) return;
+        card.querySelector('[data-act="fav"]').onclick = () => { t.fav = !t.fav; save(list); paint(); };
+        card.querySelector('[data-act="status"]').onclick = () => {
+          t.status = t.status === '已拍摄' ? '待拍摄' : t.status === '待拍摄' ? '已拍摄' : '待拍摄';
+          save(list); paint();
+        };
+        card.querySelector('[data-act="arch"]').onclick = () => { t.archived = !t.archived; save(list); paint(); toast(t.archived ? '已归档' : '已取消归档'); };
+        card.querySelector('[data-act="del"]').onclick = () => { save(list.filter(x => x.id !== id)); paint(); toast('已删除'); };
+      });
+    }
+
+    function paintHistory() {
+      const all = load();
+      const byDate = {};
+      all.forEach(t => { (byDate[t.collectedAt] = byDate[t.collectedAt] || []).push(t); });
+      const dates = Object.keys(byDate).sort().reverse();
+      const box = Util.$('#insp-history', root);
+      if (!dates.length) { box.innerHTML = '<div class="empty" style="padding:14px">还没有采集记录</div>'; return; }
+      box.innerHTML = dates.map(dt => `
+        <div class="item" style="margin-bottom:8px">
+          <button class="row spread btn-ghost" data-date="${dt}" style="width:100%">
+            <b>${dt}</b><span style="font-size:12px;color:var(--ink-soft)">${byDate[dt].length} 条 ▾</span>
+          </button>
+          <div data-body="${dt}" style="display:none;margin-top:8px"></div>
+        </div>
+      `).join('');
+      Util.$$('[data-date]', box).forEach(b => b.onclick = () => {
+        const dt = b.dataset.date;
+        const body = box.querySelector(`[data-body="${dt}"]`);
+        if (body.style.display === 'none') {
+          body.style.display = 'block';
+          body.innerHTML = byDate[dt].map(t => `<div style="font-size:12.5px;padding:5px 0;border-bottom:1px dashed var(--line)">• <b>${Util.escape(t.title)}</b> <span style="color:var(--ink-soft)">[${t.platform}]</span></div>`).join('');
+        } else body.style.display = 'none';
+      });
+    }
+
+    Util.$('#insp-history-toggle', root).onclick = () => {
+      const h = Util.$('#insp-history', root);
+      const open = h.style.display === 'none';
+      h.style.display = open ? 'block' : 'none';
+      if (open) paintHistory();
+    };
+
+    function refresh() { paint(); }
+
+    paint();
+  }
+
+  function fmtPlay(n) {
+    if (n >= 1e8) return (n / 1e8).toFixed(1) + '亿';
+    if (n >= 1e4) return (n / 1e4).toFixed(1) + 'w';
+    return String(n);
+  }
+
+  return { render };
+})();
+
+
+/* ===== 页面 3：Vlog创作工作台 ===== */
+const Creation = (function () {
+  function profile() {
+    return Store.get('creation_profile', {
+      year: 92, identity: '沪漂国企打工人',
+      accounts: 'vlog日常 + 短视频带货', family: '和家人一起住在上海'
+    });
+  }
+  function saveProfile(p) { Store.set('creation_profile', p); }
+
+  const HOT_TOPICS = [
+    { id: 't1', tag: '反内卷', topic: '下班后属于自己的那两小时', platform: '抖音', hot: '打工人集体反思假装努力', emotion: '释然/松弛', match: 0.95 },
+    { id: 't2', tag: '独居治愈', topic: '一个人也要好好做饭', platform: '小红书', hot: '独居青年把厨房拍成治愈片', emotion: '温柔/满足', match: 0.9 },
+    { id: 't3', tag: '沪漂真实', topic: '在上海租房的第N年', platform: 'B站', hot: '沪漂租房真实生活再翻红', emotion: '感慨/认同', match: 0.92 },
+    { id: 't4', tag: '国企揭秘', topic: '国企打工人的真实一天', platform: '抖音', hot: '外界对国企的滤镜被打破', emotion: '反差/吐槽', match: 0.98 },
+    { id: 't5', tag: '通勤碎片', topic: '上海地铁通勤1小时在想什么', platform: 'B站', hot: '城市孤独叙事引发共鸣', emotion: '孤独/感悟', match: 0.85 },
+    { id: 't6', tag: '家人来沪', topic: '爸妈来上海住了一周', platform: '抖音', hot: '代际相处+亲情反差', emotion: '温暖/复杂', match: 0.88 },
+    { id: 't7', tag: '存钱焦虑', topic: '普通人工资到账先存多少', platform: '小红书', hot: '搞钱焦虑下的可复制存钱法', emotion: '清醒/焦虑', match: 0.8 },
+    { id: 't8', tag: 'citywalk', topic: '上海周末冷门散步路线', platform: '小红书', hot: '松弛感citywalk持续流行', emotion: '放松/探索', match: 0.82 },
+    { id: 't9', tag: '夜归仪式', topic: '一个人住的夜晚固定仪式', platform: '抖音', hot: '独居夜晚陪伴感内容爆火', emotion: '治愈/陪伴', match: 0.87 }
+  ];
+
+  function dailyGen() { return Store.get('creation_daily', {}); }
+  function saveDaily(d) { Store.set('creation_daily', d); }
+
+  function seeded(n) {
+    const seed = new Date(Util.today()).getDate() + n * 7;
+    return Math.abs(Math.sin(seed) * 10000) % 1;
+  }
+  function pick(idx) {
+    const sorted = HOT_TOPICS.slice().sort((a, b) => b.match - a.match);
+    const i = Math.floor(seeded(idx) * sorted.length);
+    return sorted[i];
+  }
+
+  function mkHook(t, p) {
+    const hooks = {
+      '反内卷': ['下班打卡那一刻，我才发现今天还没为自己活过。','都说要努力，可没人告诉我，努力完之后呢。','今天又加班了，但我不想抱怨，想跟你们聊聊为什么。'],
+      '独居治愈': ['一个人住以后，我发现做饭这件事，挺治愈的。','今晚给自己煮了碗面，吃完突然就不累了。','你们有没有那种，一个人在家反而很踏实的时刻。'],
+      '沪漂真实': ['来上海好几年了，今天突然想跟你们说说真心话。','租的房子不大，但今天我看着窗外发了一会儿呆。','沪漂这么多年，我好像慢慢跟这座城市和解了。'],
+      '国企揭秘': ['在国企上班，每天的真实日常跟你想的完全不一样。','都说国企清闲，我今天的工作量你们看看。','进了国企才知道，滤镜和现实差多远。'],
+      '通勤碎片': ['每天通勤一小时，我居然有点享受这段时间。','地铁上那么多人，但那一刻我觉得只有自己。','上海地铁的早高峰，教会了我一件事。'],
+      '家人来沪': ['爸妈来上海住了一周，我好像又变回了小孩。','送爸妈上高铁那一刻，我绷不住了。','家人来了以后，这个出租屋突然像个家了。'],
+      '存钱焦虑': ['工资到账第一件事，我先存了多少，你们猜。','92年的我，终于不再月光了，方法很笨但有用。','今天算了下账，发现普通人存钱就一个字。'],
+      'citywalk': ['周末没地方去，我走了条上海没人提的路线。','一个人citywalk，走着走着就想通了一些事。','上海最舒服的角落，都不在攻略里。'],
+      '夜归仪式': ['每晚到家那半小时，是我一天里最不想被打扰的时间。','一个人住的夜晚，我有几个固定的小动作。','关灯前的最后十分钟，我才算把今天过完了。']
+    };
+    const arr = hooks[t.tag] || hooks['反内卷'];
+    return arr[Math.floor(seeded(3) * arr.length)];
+  }
+
+  function mkScript(t, p, style) {
+    const body = {
+      '反内卷': ['今天照常六点多下班，地铁里人挤人，我靠着门站着，脑子里还想着没回完的消息。','出站的时候风吹过来，我才反应过来，诶，今天好像还没为自己做过一件事。','回家路上拐去超市，买了点菜，想着给自己好好做顿饭。','其实我也说不清这算不算松弛，就是不想把一整天都交给工作。','吃完饭坐在沙发上，什么都没干，就觉得，嗯，今天这一天才算是我自己的。'],
+      '独居治愈': ['今晚下班顺路买了块豆腐，想着回家煮个汤。','厨房灯一开，锅里水一烧，那个瞬间特别踏实。','一个人住久了，做饭不是为了吃饱，是为了照顾自己一下。','汤煮好端到桌上，窗外是上海的路灯，我就这么慢慢喝完了一碗。','你们有没有觉得，有些时刻虽然普通，但就是会被记住。'],
+      '沪漂真实': ['今天收拾屋子，翻到了刚来上海时拍的几张照片。','那时候租的房子比现在还小，但每天劲头特别足。','一转眼这么多年了，房子换了，工作换了，连口音都变了点。','有时候会问自己，值不值得，但看看现在的生活，好像也谈不上后悔。','这座城市不会等你，但你可以在它里面，慢慢长成自己的样子。'],
+      '国企揭秘': ['今天又有人问我，国企是不是很清闲。','我给你们还原一下今天：早上一到工位就是一堆待办，中间开了两个会，午饭扒拉两口继续干。','跟外面想的喝茶看报完全不一样，该忙还是得忙。','但确实稳定，这点我不否认，稳定到有时候会想，是不是太稳了。','反正真实的国企就是这样，没什么滤镜，也没什么特别，就是一份工作。'],
+      '通勤碎片': ['今天早上地铁里，我照例站着发呆。','旁边一个姑娘在看剧，对面的大叔在打瞌睡，每个人都揣着自己的事。','我突然觉得，通勤这一小时，是我一天里难得的放空时间。','没人找你，不用说话，就那么跟着车厢晃。','到站了，整理一下表情，继续当那个正常的打工人。'],
+      '家人来沪': ['爸妈来上海住了一周，今天送他们去高铁站。','这一周家里多了人，热闹是热闹，但我好像又变回了那个被唠叨的小孩。','妈走之前把我冰箱塞满了，爸走之前把家里坏的东西都修了。','他们上车以后我往回走，突然觉得家里空了一大块。','在外地待久了，才发现家人来一趟，比什么都治愈。'],
+      '存钱焦虑': ['今天发工资了，到账第一件事，我转了固定一笔到另一个账户。','这个习惯我坚持了好几年，金额不大，但月底回头看，居然攒了不少。','普通人在上海，开销大是肯定的，所以我不追求省多少，就追求先存再花。','剩下的钱该花就花，不跟自己较劲。','存钱这件事，说白了不是抠，是给自己留点底气。'],
+      'citywalk': ['周末不想去网红打卡地，就随便找了条老马路走走。','梧桐树，老房子，没什么人，偶尔一辆自行车过去。','走着走着发现一家小店，进去坐了一会儿，老板也不催。','上海最舒服的地方，往往不在攻略里，而在你随便拐进去的某个路口。','走完这一趟，比逛一天商场还解压。'],
+      '夜归仪式': ['每天到家，我有几个固定的小动作。','先洗手，换家居服，然后烧一壶水。','坐在沙发上刷会儿手机，等水开了泡杯茶。','这半小时我不想跟任何人说话，也不回消息。','就是这点时间，把白天那个上班的我慢慢切换成回家的我。']
+    };
+    const lines = (body[t.tag] || body['反内卷']).slice();
+    if (style === 'heal') { lines.splice(2, 0, '画面在这里停一下，配点环境音，不说话也行。'); }
+    else if (style === 'funny') { lines.push('（这里可以加个无奈摊手或者翻白眼，节奏更轻松）'); }
+    if (style === 'short') { return [lines[0], lines[lines.length - 1]].join('\n\n'); }
+    if (style === 'feel') { lines.push('后来想想，普通人的生活没什么大道理，能把今天这么过完，就已经挺了不起了。'); }
+    return lines.join('\n\n');
+  }
+
+  function mkTitles(t, p) {
+    return [
+      p.year + '年沪漂国企打工人的' + t.topic,
+      t.topic + '，一个普通人的真实记录',
+      '在上海，关于' + t.topic,
+      t.topic + '这件事，只有经历过才懂',
+      '#' + t.tag + ' 今天想跟你们聊聊' + t.topic,
+      t.topic + ' | 沪漂日常Vlog',
+      '不滤镜不鸡汤，真实记录' + t.topic,
+      '如果你也在' + t.topic + '，那我们大概很像'
+    ];
+  }
+  function mkXhs(t, p, script) {
+    return '📍 ' + t.topic + '\n\n' + script + '\n\n💡 写在最后：\n普通人的日子没什么高光时刻，但每一个这样的瞬间，都值得记下来。\n\n#沪漂 #国企打工人 #vlog日常 #' + t.tag + ' #' + p.year + '年 #上海生活';
+  }
+  function mkDy(t, p, hook) {
+    return hook + '\n\n记录一个' + p.year + '年沪漂国企打工人的真实日常，不表演，不鸡汤。\n#' + t.tag + ' #沪漂 #国企打工人 #vlog';
+  }
+  function mkSubs(t, script) {
+    const paras = script.split('\n\n').filter(Boolean);
+    const subs = [paras[0] || t.topic];
+    if (paras[2]) subs.push(paras[2].slice(0, 18));
+    subs.push('#' + t.tag);
+    subs.push('你今天过得怎么样？评论区聊聊👇');
+    return subs.filter(Boolean);
+  }
+
+  function genOne(t, idx, style) {
+    const p = profile();
+    const hook = mkHook(t, p);
+    const script = mkScript(t, p, style || 'default');
+    const titles = mkTitles(t, p);
+    const xhs = mkXhs(t, p, script);
+    const dy = mkDy(t, p, hook);
+    const subs = mkSubs(t, script);
+    const tags = ['#沪漂', '#国企打工人', '#vlog日常', '#' + t.tag, '#' + p.year + '年', '#上海生活'];
+    return { topic: t, hook, script, titles, xhs, dy, subs, tags, style: style || 'default', id: Util.uid() };
+  }
+
+  function genDaily() {
+    const picks = [];
+    const used = new Set();
+    for (let i = 0; i < HOT_TOPICS.length; i++) {
+      let t = pick(i);
+      let k = i;
+      // 前向扫描避开已选，确保话题池全部不重复地列出
+      while (used.has(t.id) && k < HOT_TOPICS.length * 2) { k++; t = pick(k); }
+      used.add(t.id);
+      picks.push(t);
+    }
+    return picks.map((t, i) => genOne(t, i, 'default'));
+  }
+
+  function esc(s){return Util.escape(s);}
+
+  function render(root) {
+    const now = new Date();
+    const after9 = now.getHours() >= 9;
+    const today = Util.today();
+    const daily = dailyGen();
+    if (after9 && daily.date !== today) {
+      const list = genDaily();
+      saveDaily({ date: today, list: list, dateStr: today });
+    }
+
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="row spread">' +
+          '<div>' +
+            '<div class="card-title" style="margin:0">✨ 今日推荐 ' + HOT_TOPICS.length + ' 个 Vlog 文案</div>' +
+            '<div class="card-sub" style="margin:2px 0 0">每日 9:00 自动更新 · 匹配你的账号定位</div>' +
+          '</div>' +
+          '<button class="btn btn-primary btn-sm" id="c-regen">🔄 重新生成</button>' +
+        '</div>' +
+        '<div id="c-daily-list"></div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-title">我的账号人设 <span class="hint">长期固定，可改</span></div>' +
+        '<div class="row" style="gap:8px">' +
+          '<div class="grow field" style="margin:0"><input class="input" id="c-year" value="' + profile().year + '" style="width:70px;text-align:center" /> <span style="font-size:12px;color:var(--ink-soft)">年</span></div>' +
+          '<div class="grow field" style="margin:0"><input class="input" id="c-identity" value="' + esc(profile().identity) + '" placeholder="身份" /></div>' +
+        '</div>' +
+        '<div class="field" style="margin:10px 0 0"><input class="input" id="c-accounts" value="' + esc(profile().accounts) + '" placeholder="账号定位" /></div>' +
+        '<div class="field" style="margin:0"><input class="input" id="c-family" value="' + esc(profile().family) + '" placeholder="家庭情况" /></div>' +
+        '<button class="btn btn-lav btn-sm btn-block" id="c-save-profile" style="margin-top:10px">保存人设</button>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-title">✍️ 手动喂素材创作</div>' +
+        '<div class="field"><label>今日场景 / 事件描述</label><textarea class="textarea" id="c-scene" placeholder="例：今晚下班顺路去菜场买了块豆腐，回家一个人煮了汤，窗外是上海的路灯。"></textarea></div>' +
+        '<div class="field"><label>情绪 / 感悟</label><textarea class="textarea" id="c-emotion" placeholder="例：一个人住久了，反而更会照顾自己了。"></textarea></div>' +
+        '<div class="field" style="margin:0"><label>风格</label>' +
+          '<div class="chip-row" id="c-style">' +
+            '<span class="chip active" data-v="default">真实碎碎念</span>' +
+            '<span class="chip" data-v="heal">安静治愈</span>' +
+            '<span class="chip" data-v="funny">轻松搞笑</span>' +
+            '<span class="chip" data-v="short">缩短版</span>' +
+            '<span class="chip" data-v="feel">加感悟</span>' +
+          '</div>' +
+        '</div>' +
+        '<button class="btn btn-primary btn-block" id="c-gen" style="margin-top:12px">基于素材生成文案</button>' +
+      '</div>' +
+      '<div id="c-manual-output"></div>';
+
+    Util.$('#c-save-profile', root).onclick = function () {
+      saveProfile({
+        year: Util.$('#c-year', root).value.trim() || 92,
+        identity: Util.$('#c-identity', root).value.trim(),
+        accounts: Util.$('#c-accounts', root).value.trim(),
+        family: Util.$('#c-family', root).value.trim()
+      });
+      toast('人设已保存，重新生成后生效');
+    };
+
+    function outputBody(r) {
+      return '<div class="seg"><div class="seg-h">开篇3秒钩子 <button class="copy-btn" data-copy="' + r.id + '|hook">复制</button></div><div class="seg-b">' + esc(r.hook) + '</div></div>' +
+        '<div class="seg rose"><div class="seg-h">口播脚本 <button class="copy-btn" data-copy="' + r.id + '|script">复制</button></div><div class="seg-b">' + esc(r.script) + '</div></div>' +
+        '<div class="seg lav"><div class="seg-h">字幕短句 <button class="copy-btn" data-copy="' + r.id + '|subs">复制</button></div><div class="seg-b">' + r.subs.map(function (s) { return '· ' + esc(s); }).join('<br>') + '</div></div>' +
+        '<div class="seg"><div class="seg-h">小红书正文 <button class="copy-btn" data-copy="' + r.id + '|xhs">复制</button></div><div class="seg-b">' + esc(r.xhs) + '</div></div>' +
+        '<div class="seg"><div class="seg-h">抖音正文 <button class="copy-btn" data-copy="' + r.id + '|dy">复制</button></div><div class="seg-b">' + esc(r.dy) + '</div></div>' +
+        '<div class="seg lav"><div class="seg-h">8个标题 <button class="copy-btn" data-copy="' + r.id + '|titles">复制</button></div><div class="seg-b">' + r.titles.map(function (t, i) { return (i + 1) + '. ' + esc(t); }).join('<br>') + '</div></div>' +
+        '<div class="seg"><div class="seg-h">话题标签 <button class="copy-btn" data-copy="' + r.id + '|tags">复制</button></div><div class="seg-b">' + r.tags.map(function (s) { return esc(s); }).join(' ') + '</div></div>' +
+        '<button class="btn btn-ghost btn-sm btn-block" data-copy="' + r.id + '|all" style="margin-top:6px">📋 复制整套文案</button>';
+    }
+
+    function dailyCard(r, i) {
+      var t = r.topic;
+      return '<div class="card" data-id="' + r.id + '" style="background:var(--surface-2);margin-top:12px">' +
+        '<div class="row spread" style="margin-bottom:8px">' +
+          '<div class="row" style="gap:6px">' +
+            '<span class="tag rose">推荐' + (i + 1) + '</span>' +
+            '<span class="tag">' + esc(t.platform) + '</span>' +
+            '<span class="tag lav">#' + esc(t.tag) + '</span>' +
+          '</div>' +
+          '<span style="font-size:11px;color:var(--ink-soft)">匹配度 ' + Math.round(t.match * 100) + '%</span>' +
+        '</div>' +
+        '<div style="font-weight:600;margin-bottom:8px">' + esc(t.topic) + '</div>' +
+        '<div style="font-size:12px;color:var(--ink-soft);margin-bottom:8px">🔥 ' + esc(t.hot) + ' · 情绪：' + esc(t.emotion) + '</div>' +
+        outputBody(r) +
+        '<div class="chip-row" style="margin-top:10px">' +
+          '<span class="chip" data-act="heal" data-id="' + r.id + '">🌿 治愈风</span>' +
+          '<span class="chip" data-act="funny" data-id="' + r.id + '">😆 搞笑风</span>' +
+          '<span class="chip" data-act="short" data-id="' + r.id + '">✂️ 缩短</span>' +
+          '<span class="chip" data-act="feel" data-id="' + r.id + '">💭 加感悟</span>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function paintDaily() {
+      var d = dailyGen();
+      var list = d.list || [];
+      var el = Util.$('#c-daily-list', root);
+      if (!list.length) { el.innerHTML = '<div class="empty" style="padding:14px"><span class="em">⏰</span>9点后自动生成，或点右上角手动生成</div>'; return; }
+      el.innerHTML = list.map(function (r, i) { return dailyCard(r, i); }).join('');
+      bindDaily();
+    }
+
+    function findDaily(id) {
+      var d = dailyGen();
+      return { daily: d, r: d.list.filter(function (x) { return x.id === id; })[0] };
+    }
+
+    function collectAll(r) {
+      return '【选题】' + r.topic.topic + '（#' + r.topic.tag + '）\n\n【开篇3秒钩子】\n' + r.hook + '\n\n【口播脚本】\n' + r.script + '\n\n【字幕短句】\n' + r.subs.join('\n') + '\n\n【小红书正文】\n' + r.xhs + '\n\n【抖音正文】\n' + r.dy + '\n\n【8个标题】\n' + r.titles.map(function (t, i) { return (i + 1) + '. ' + t; }).join('\n') + '\n\n【话题标签】\n' + r.tags.join(' ');
+    }
+
+    function bindDaily() {
+      Util.$$('#c-daily-list [data-copy]', root).forEach(function (b) {
+        b.onclick = function () {
+          var parts = b.dataset.copy.split('|');
+          var id = parts[0], field = parts[1];
+          var res = findDaily(id);
+          if (!res.r) return;
+          var map = { hook: res.r.hook, script: res.r.script, subs: res.r.subs.join('\n'), xhs: res.r.xhs, dy: res.r.dy, titles: res.r.titles.join('\n'), tags: res.r.tags.join(' '), all: collectAll(res.r) };
+          copyText(map[field] || '');
+        };
+      });
+      Util.$$('#c-daily-list [data-act]', root).forEach(function (b) {
+        b.onclick = function () {
+          var res = findDaily(b.dataset.id);
+          if (!res.r) return;
+          var nr = genOne(res.r.topic, 0, b.dataset.act);
+          nr.id = res.r.id;
+          var idx = res.daily.list.indexOf(res.r);
+          res.daily.list[idx] = nr;
+          saveDaily(res.daily);
+          paintDaily();
+          var label = { heal: '治愈风', funny: '搞笑风', short: '缩短版', feel: '加感悟' }[b.dataset.act];
+          toast('已切换：' + label);
+        };
+      });
+    }
+
+    Util.$('#c-regen', root).onclick = function () {
+      var list = genDaily();
+      saveDaily({ date: Util.today(), list: list, dateStr: Util.today() });
+      paintDaily();
+      toast('已重新生成今日推荐');
+    };
+
+    // 手动模式
+    var mStyle = 'default';
+    Util.$$('#c-style .chip', root).forEach(function (c) {
+      c.onclick = function () {
+        Util.$$('#c-style .chip', root).forEach(function (x) { x.classList.remove('active'); });
+        c.classList.add('active'); mStyle = c.dataset.v;
+      };
+    });
+
+    Util.$('#c-gen', root).onclick = function () {
+      var scene = Util.$('#c-scene', root).value.trim();
+      var emotion = Util.$('#c-emotion', root).value.trim();
+      if (!scene) { toast('请先描述今日场景'); Util.$('#c-scene', root).focus(); return; }
+      var text = scene + emotion;
+      var best = HOT_TOPICS[0], score = 0;
+      HOT_TOPICS.forEach(function (t) {
+        var s = (text.indexOf(t.tag) >= 0 ? 0.5 : 0) + t.match;
+        if (s > score) { score = s; best = t; }
+      });
+      var r = genOne(best, 0, mStyle);
+      r.hook = '今天' + (scene.length > 20 ? scene.slice(0, 20) + '…' : scene);
+      paintManual(r, scene, emotion);
+    };
+
+    function paintManual(r, scene, emotion) {
+      var out = Util.$('#c-manual-output', root);
+      out.innerHTML = '<div class="card">' +
+        '<div class="card-title">📝 基于你的素材生成的文案</div>' +
+        '<div class="seg"><div class="seg-h">匹配话题</div><div class="seg-b">' + esc(r.topic.topic) + '（#' + esc(r.topic.tag) + '，匹配度' + Math.round(r.topic.match * 100) + '%）</div></div>' +
+        '<div class="seg"><div class="seg-h">你的素材</div><div class="seg-b">场景：' + esc(scene) + (emotion ? '\n情绪：' + esc(emotion) : '') + '</div></div>' +
+        manualBody(r) +
+      '</div>';
+      Util.$$('#c-manual-output [data-copy]', out).forEach(function (b) {
+        b.onclick = function () {
+          var field = b.dataset.copy;
+          var map = { hook: r.hook, script: r.script, subs: r.subs.join('\n'), xhs: r.xhs, dy: r.dy, titles: r.titles.join('\n'), tags: r.tags.join(' '), all: collectAll(r) };
+          copyText(map[field] || '');
+        };
+      });
+    }
+
+    function manualBody(r) {
+      return '<div class="seg"><div class="seg-h">开篇3秒钩子 <button class="copy-btn" data-copy="hook">复制</button></div><div class="seg-b">' + esc(r.hook) + '</div></div>' +
+        '<div class="seg rose"><div class="seg-h">口播脚本 <button class="copy-btn" data-copy="script">复制</button></div><div class="seg-b">' + esc(r.script) + '</div></div>' +
+        '<div class="seg lav"><div class="seg-h">字幕短句 <button class="copy-btn" data-copy="subs">复制</button></div><div class="seg-b">' + r.subs.map(function (s) { return '· ' + esc(s); }).join('<br>') + '</div></div>' +
+        '<div class="seg"><div class="seg-h">小红书正文 <button class="copy-btn" data-copy="xhs">复制</button></div><div class="seg-b">' + esc(r.xhs) + '</div></div>' +
+        '<div class="seg"><div class="seg-h">抖音正文 <button class="copy-btn" data-copy="dy">复制</button></div><div class="seg-b">' + esc(r.dy) + '</div></div>' +
+        '<div class="seg lav"><div class="seg-h">8个标题 <button class="copy-btn" data-copy="titles">复制</button></div><div class="seg-b">' + r.titles.map(function (t, i) { return (i + 1) + '. ' + esc(t); }).join('<br>') + '</div></div>' +
+        '<div class="seg"><div class="seg-h">话题标签 <button class="copy-btn" data-copy="tags">复制</button></div><div class="seg-b">' + r.tags.map(function (s) { return esc(s); }).join(' ') + '</div></div>' +
+        '<button class="btn btn-ghost btn-sm btn-block" data-copy="all" style="margin-top:6px">📋 复制整套文案</button>';
+    }
+
+    paintDaily();
+  }
+
+  return { render: render };
+})();
+
+/* ===== 页面 4：内容复盘 ===== */
+const Review = (function () {
+  const SOURCES = ['推荐', '关注', '搜索', '个人主页', '其他'];
+
+  function load() { return Store.get('review_records', []); }
+  function save(list) { Store.set('review_records', list); }
+  function loadKB() { return Store.get('review_kb', []); }
+  function saveKB(list) { Store.set('review_kb', list); }
+
+  function compute(rec) {
+    const plays = Number(rec.plays) || 0;
+    const likes = Number(rec.likes) || 0;
+    const comments = Number(rec.comments) || 0;
+    const shares = Number(rec.shares) || 0;
+    const fr = Number(rec.finishRate) || 0;
+    const likeRate = plays ? (likes / plays * 100) : 0;
+    const comRate = plays ? (comments / plays * 100) : 0;
+    const shaRate = plays ? (shares / plays * 100) : 0;
+    const tips = [];
+    if (plays && plays < 500) tips.push({ cat: '流量', text: `播放量仅 ${plays}，优先排查封面+标题+前3秒。参考爆款标题公式：数字/反差/情绪词，前3秒直接给"最想看的结果"。` });
+    if (fr < 30) tips.push({ cat: '完播', text: `完播率 ${fr}%（爆款线≈30%+）。优化前3秒：把最冲突/最反差画面或结论前置，开头直接抛问题或结果，少铺垫。` });
+    else if (fr < 45) tips.push({ cat: '完播', text: `完播率 ${fr}% 中等，可在中段加一个"小反转/小悬念"把人留到结尾。` });
+    if (likeRate < 3) tips.push({ cat: '点赞', text: `点赞率 ${likeRate.toFixed(1)}%（爆款线≈3%+）。情绪价值不足：加共鸣金句、强化封面与标题情绪钩子，让观众"被说到"。` });
+    if (comRate < 0.5) tips.push({ cat: '评论', text: `评论率 ${comRate.toFixed(2)}%。结尾抛开放式问题引导留言（如"你也会这样吗？"），或埋轻度选择题制造互动。` });
+    if (shaRate < 0.5) tips.push({ cat: '转发', text: `转发率 ${shaRate.toFixed(2)}%。可收藏价值弱：增加实用干货/清单/身份认同内容，让观众愿意"转给同样的人"。` });
+    if (!tips.length) tips.push({ cat: '优秀', text: '各项指标均达爆款线，保持当前节奏，下条可继续放大已验证的选题与结构。' });
+    return { likeRate, comRate, shaRate, tips };
+  }
+
+  function render(root) {
+    let editingId = null;
+    root.innerHTML = `
+      <div class="card">
+        <div class="card-title">发布数据录入 <span class="hint">手动填写每条作品</span></div>
+        <div class="row" style="gap:8px">
+          <div class="grow field" style="margin:0"><label>发布日期</label><input class="input" id="r-date" type="date" value="${Util.today()}" /></div>
+          <div class="grow field" style="margin:0"><label>完播率 %</label><input class="input" id="r-fr" type="number" placeholder="如 35" /></div>
+        </div>
+        <div class="row" style="gap:8px;margin-top:10px">
+          <div class="grow field" style="margin:0"><label>播放量</label><input class="input" id="r-plays" type="number" placeholder="如 12000" /></div>
+          <div class="grow field" style="margin:0"><label>点赞</label><input class="input" id="r-likes" type="number" placeholder="如 800" /></div>
+        </div>
+        <div class="row" style="gap:8px;margin-top:10px">
+          <div class="grow field" style="margin:0"><label>评论</label><input class="input" id="r-comments" type="number" placeholder="如 60" /></div>
+          <div class="grow field" style="margin:0"><label>转发</label><input class="input" id="r-shares" type="number" placeholder="如 20" /></div>
+        </div>
+        <div class="field" style="margin-top:10px"><label>流量来源（可多选）</label>
+          <div class="chip-row" id="r-source">${SOURCES.map(s => `<span class="chip" data-v="${s}">${s}</span>`).join('')}</div>
+        </div>
+        <div class="field" style="margin:0"><label>备注（选题/标题方向）</label><input class="input" id="r-note" placeholder="例：沪漂做饭 vlog" /></div>
+        <button class="btn btn-primary btn-block" id="r-save" style="margin-top:12px">💾 保存复盘</button>
+      </div>
+
+      <div class="card" id="r-overview"></div>
+      <div class="card">
+        <div class="card-title">近 30 天趋势 <span class="hint">完播率 / 点赞率</span></div>
+        <div id="r-chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">历史复盘 <span class="hint" id="r-count"></span></div>
+        <div class="list" id="r-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📚 我的优化知识库 <span class="hint">收藏的优化方案</span></div>
+        <div class="list" id="r-kb"></div>
+      </div>
+    `;
+
+    const srcSel = new Set();
+    Util.$$('#r-source .chip', root).forEach(c => c.onclick = () => {
+      c.classList.toggle('active');
+      if (c.classList.contains('active')) srcSel.add(c.dataset.v); else srcSel.delete(c.dataset.v);
+    });
+
+    function clearForm() {
+      ['r-plays', 'r-likes', 'r-comments', 'r-shares', 'r-fr', 'r-note'].forEach(id => Util.$('#' + id, root).value = '');
+      Util.$('#r-date', root).value = Util.today();
+      srcSel.clear();
+      Util.$$('#r-source .chip', root).forEach(c => c.classList.remove('active'));
+      editingId = null;
+      Util.$('#r-save', root).textContent = '💾 保存复盘';
+    }
+
+    Util.$('#r-save', root).onclick = () => {
+      const rec = {
+        id: editingId || Util.uid(),
+        date: Util.$('#r-date', root).value || Util.today(),
+        plays: Util.$('#r-plays', root).value,
+        likes: Util.$('#r-likes', root).value,
+        comments: Util.$('#r-comments', root).value,
+        shares: Util.$('#r-shares', root).value,
+        finishRate: Util.$('#r-fr', root).value,
+        source: Array.from(srcSel),
+        note: Util.$('#r-note', root).value.trim()
+      };
+      if (!rec.plays && !rec.likes) { toast('至少填播放量或点赞'); return; }
+      const list = load();
+      const a = compute(rec);
+      rec.metrics = { likeRate: a.likeRate, comRate: a.comRate, shaRate: a.shaRate };
+      rec.analysis = a.tips;
+      if (editingId) {
+        const i = list.findIndex(x => x.id === editingId);
+        list[i] = rec;
+      } else list.unshift(rec);
+      save(list);
+      clearForm();
+      paintAll();
+      toast(editingId ? '已更新' : '已保存复盘');
+    };
+
+    function paintOverview() {
+      const list = load();
+      const el = Util.$('#r-overview', root);
+      if (!list.length) { el.innerHTML = '<div class="empty" style="padding:14px">还没有复盘记录</div>'; return; }
+      const avgFr = list.reduce((s, r) => s + (Number(r.finishRate) || 0), 0) / list.length;
+      const avgLike = list.reduce((s, r) => s + (r.metrics ? r.metrics.likeRate : 0), 0) / list.length;
+      el.innerHTML = `
+        <div class="stat-grid">
+          <div class="stat"><div class="num">${list.length}</div><div class="cap">复盘作品</div></div>
+          <div class="stat"><div class="num">${avgFr.toFixed(0)}%</div><div class="cap">平均完播</div></div>
+          <div class="stat"><div class="num rose">${avgLike.toFixed(1)}%</div><div class="cap">平均点赞率</div></div>
+        </div>`;
+    }
+
+    function paintChart() {
+      const list = load();
+      const dates = [];
+      for (let i = 29; i >= 0; i--) dates.push(Util.daysAgo(i));
+      const frSeries = [], likeSeries = [];
+      dates.forEach(d => {
+        const recs = list.filter(r => r.date === d);
+        if (recs.length) {
+          frSeries.push(+(recs.reduce((s, r) => s + (Number(r.finishRate) || 0), 0) / recs.length).toFixed(1));
+          likeSeries.push(+(recs.reduce((s, r) => s + (r.metrics ? r.metrics.likeRate : 0), 0) / recs.length).toFixed(2));
+        } else { frSeries.push(null); likeSeries.push(null); }
+      });
+      const labels = dates.map(d => d.slice(5));
+      Chart.line(Util.$('#r-chart', root), {
+        labels, height: 200,
+        series: [
+          { name: '完播率%', color: '#7C9679', data: frSeries },
+          { name: '点赞率%', color: '#CBA9A4', data: likeSeries }
+        ]
+      });
+    }
+
+    function paintList() {
+      const list = load();
+      Util.$('#r-count', root).textContent = list.length ? list.length + ' 条' : '';
+      const el = Util.$('#r-list', root);
+      if (!list.length) { el.innerHTML = '<div class="empty" style="padding:14px">发布后回来填数据，系统自动给优化方案</div>'; return; }
+      el.innerHTML = list.map(r => `
+        <div class="item" data-id="${r.id}">
+          <div class="row spread">
+            <div><b>${r.date}</b> ${r.note ? '<span style="font-size:12px;color:var(--ink-soft)">· ' + Util.escape(r.note) + '</span>' : ''}</div>
+            <div class="row">
+              <button class="btn btn-sm btn-ghost" data-act="edit">编辑</button>
+              <button class="btn btn-sm btn-ghost" data-act="del" style="color:var(--rose)">删除</button>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--ink-soft);margin:6px 0">
+            播放 ${Number(r.plays || 0).toLocaleString()} · 完播 ${r.finishRate || 0}% · 赞 ${Number(r.likes || 0).toLocaleString()}（${r.metrics ? r.metrics.likeRate.toFixed(1) : 0}%）· 评 ${r.comments || 0} · 转 ${r.shares || 0}
+            ${r.source && r.source.length ? ' · 来源 ' + r.source.join('/') : ''}
+          </div>
+          <div id="ana-${r.id}"></div>
+        </div>
+      `).join('');
+      list.forEach(r => {
+        const box = Util.$('#ana-' + r.id, root);
+        box.innerHTML = (r.analysis || []).map(t => `
+          <div class="seg ${t.cat === '完播' ? '' : t.cat === '点赞' ? 'rose' : t.cat === '评论' || t.cat === '转发' ? 'lav' : ''}">
+            <div class="seg-h"><span class="tag ${t.cat === '完播' ? 'sand' : t.cat === '点赞' ? 'rose' : t.cat === '评论' || t.cat === '转发' ? 'lav' : 'sage'}">${t.cat}</span> <button class="copy-btn" data-kb="${Util.escape(t.text)}">+ 收藏</button></div>
+            <div class="seg-b">${Util.escape(t.text)}</div>
+          </div>`).join('');
+        box.querySelectorAll('[data-kb]').forEach(b => b.onclick = () => {
+          const kb = loadKB();
+          if (kb.some(x => x.text === b.dataset.kb)) { toast('已在知识库'); return; }
+          kb.unshift({ id: Util.uid(), cat: b.previousElementSibling.textContent.trim(), text: b.dataset.kb });
+          saveKB(kb); paintKB(); toast('已收藏到知识库');
+        });
+      });
+      Util.$$('#r-list .item', root).forEach(card => {
+        const id = card.dataset.id;
+        card.querySelector('[data-act="del"]').onclick = () => { save(load().filter(x => x.id !== id)); paintAll(); toast('已删除'); };
+        card.querySelector('[data-act="edit"]').onclick = () => {
+          const r = load().find(x => x.id === id);
+          Util.$('#r-date', root).value = r.date;
+          Util.$('#r-plays', root).value = r.plays;
+          Util.$('#r-likes', root).value = r.likes;
+          Util.$('#r-comments', root).value = r.comments;
+          Util.$('#r-shares', root).value = r.shares;
+          Util.$('#r-fr', root).value = r.finishRate;
+          Util.$('#r-note', root).value = r.note || '';
+          srcSel.clear();
+          Util.$$('#r-source .chip', root).forEach(c => {
+            if ((r.source || []).includes(c.dataset.v)) { c.classList.add('active'); srcSel.add(c.dataset.v); }
+            else c.classList.remove('active');
+          });
+          editingId = id;
+          Util.$('#r-save', root).textContent = '✅ 更新此条';
+          Util.$('#r-save', root).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+      });
+    }
+
+    function paintKB() {
+      const kb = loadKB();
+      const el = Util.$('#r-kb', root);
+      if (!kb.length) { el.innerHTML = '<div class="empty" style="padding:14px">把有用的优化方案收藏进来，慢慢变成你的方法论</div>'; return; }
+      el.innerHTML = kb.map(k => `
+        <div class="item" data-id="${k.id}">
+          <div class="row spread">
+            <span class="tag ${k.cat === '完播' ? 'sand' : k.cat === '点赞' ? 'rose' : k.cat === '评论' || k.cat === '转发' ? 'lav' : 'sage'}">${k.cat}</span>
+            <button class="copy-btn" data-act="kbdel" style="border-color:var(--rose-soft);color:var(--rose)">删除</button>
+          </div>
+          <div style="font-size:13px;margin-top:6px">${Util.escape(k.text)}</div>
+        </div>`).join('');
+      Util.$$('[data-act="kbdel"]', el).forEach(b => b.onclick = () => { saveKB(loadKB().filter(x => x.id !== b.closest('.item').dataset.id)); paintKB(); });
+    }
+
+    function paintAll() { paintOverview(); paintChart(); paintList(); paintKB(); }
+    paintAll();
+  }
+
+  return { render };
+})();
+
+
+/* ===== 页面 5：游泳计划 ===== */
+const Swim = (function () {
+  const DIMS = [
+    ['weight', '体重', 'kg'], ['shoulder', '肩膀', 'cm'], ['arm', '手臂', 'cm'],
+    ['waist', '腰围', 'cm'], ['hip', '臀围', 'cm'], ['thigh', '大腿围', 'cm'], ['calf', '小腿围', 'cm']
+  ];
+
+  function loadSessions() { return Store.get('swim_sessions', []); }
+  function saveSessions(l) { Store.set('swim_sessions', l); }
+  function loadMeasures() { return Store.get('swim_measures', []); }
+  function saveMeasures(l) { Store.set('swim_measures', l); }
+  function loadGoal() { return Store.get('swim_goal', {}); }
+  function saveGoal(g) { Store.set('swim_goal', g); }
+
+  function render(root) {
+    let chartDim = 'waist';
+
+    root.innerHTML = `
+      <div class="card">
+        <div class="stat-grid">
+          <div class="stat"><div class="num">${loadSessions().length}</div><div class="cap">累计游泳(次)</div></div>
+          <div class="stat"><div class="num blue" id="sw-week">0</div><div class="cap">近7天(次)</div></div>
+          <div class="stat"><div class="num rose" id="sw-dist">0</div><div class="cap">总距离(m)</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏊 单次游泳记录</div>
+        <div class="row" style="gap:8px">
+          <div class="grow field" style="margin:0"><label>日期</label><input class="input" id="s-date" type="date" value="${Util.today()}" /></div>
+          <div class="grow field" style="margin:0"><label>时长(分)</label><input class="input" id="s-dur" type="number" placeholder="40" /></div>
+          <div class="grow field" style="margin:0"><label>距离(m)</label><input class="input" id="s-dist" type="number" placeholder="1500" /></div>
+        </div>
+        <button class="btn btn-primary btn-block" id="s-add" style="margin-top:10px">+ 记录这次游泳</button>
+        <div class="list" id="s-list" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📏 身体围度 / 体重记录</div>
+        <div class="field" style="margin:0 0 8px"><label>记录日期</label><input class="input" id="m-date" type="date" value="${Util.today()}" /></div>
+        <div class="row" style="gap:8px">
+          <div class="grow field" style="margin:0"><label>体重(kg)</label><input class="input" id="m-weight" type="number" placeholder="60" /></div>
+          <div class="grow field" style="margin:0"><label>肩膀(cm)</label><input class="input" id="m-shoulder" type="number" /></div>
+        </div>
+        <div class="row" style="gap:8px;margin-top:8px">
+          <div class="grow field" style="margin:0"><label>手臂(cm)</label><input class="input" id="m-arm" type="number" /></div>
+          <div class="grow field" style="margin:0"><label>腰围(cm)</label><input class="input" id="m-waist" type="number" /></div>
+        </div>
+        <div class="row" style="gap:8px;margin-top:8px">
+          <div class="grow field" style="margin:0"><label>臀围(cm)</label><input class="input" id="m-hip" type="number" /></div>
+          <div class="grow field" style="margin:0"><label>大腿围(cm)</label><input class="input" id="m-thigh" type="number" /></div>
+        </div>
+        <div class="row" style="gap:8px;margin-top:8px">
+          <div class="grow field" style="margin:0"><label>小腿围(cm)</label><input class="input" id="m-calf" type="number" /></div>
+        </div>
+        <button class="btn btn-lav btn-block" id="m-add" style="margin-top:10px">+ 保存测量</button>
+        <div class="list" id="m-list" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎯 目标围度 & 差距</div>
+        <div id="sw-goal-form"></div>
+        <div id="sw-gap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📈 围度变化趋势</div>
+        <div class="chip-row" id="sw-metric">${DIMS.map(d => `<span class="chip ${d[0] === chartDim ? 'active' : ''}" data-v="${d[0]}">${d[1]}</span>`).join('')}</div>
+        <div id="sw-chart" style="margin-top:10px"></div>
+      </div>
+    `;
+
+    // 游泳次数
+    Util.$('#s-add', root).onclick = () => {
+      const dur = Util.$('#s-dur', root).value;
+      const dist = Util.$('#s-dist', root).value;
+      if (!dur && !dist) { toast('填一下时长或距离'); return; }
+      const list = loadSessions();
+      list.unshift({ id: Util.uid(), date: Util.$('#s-date', root).value || Util.today(), duration: dur, distance: dist });
+      saveSessions(list);
+      Util.$('#s-dur', root).value = ''; Util.$('#s-dist', root).value = '';
+      paintAll();
+      toast('已记录一次游泳 🏊');
+    };
+
+    // 围度记录
+    Util.$('#m-add', root).onclick = () => {
+      const rec = { id: Util.uid(), date: Util.$('#m-date', root).value || Util.today() };
+      let any = false;
+      DIMS.forEach(([k]) => { const v = Util.$('#m-' + k, root).value; rec[k] = v; if (v) any = true; });
+      if (!any) { toast('至少填一项测量值'); return; }
+      const list = loadMeasures();
+      list.push(rec);
+      saveMeasures(list);
+      DIMS.forEach(([k]) => Util.$('#m-' + k, root).value = '');
+      paintAll();
+      toast('测量已保存');
+    };
+
+    // 目标编辑
+    function renderGoalForm() {
+      const g = loadGoal();
+      Util.$('#sw-goal-form', root).innerHTML = DIMS.map(([k, label, unit]) => `
+        <div class="row" style="gap:8px;margin-bottom:6px">
+          <span style="width:60px;font-size:13px">${label}</span>
+          <input class="input grow" id="g-${k}" type="number" placeholder="目标${unit}" value="${g[k] || ''}" />
+          <span style="font-size:12px;color:var(--ink-soft);width:28px">${unit}</span>
+        </div>`).join('') + '<button class="btn btn-primary btn-sm btn-block" id="g-save" style="margin-top:6px">保存目标</button>';
+      Util.$('#g-save', root).onclick = () => {
+        const ng = {};
+        DIMS.forEach(([k]) => { const v = Util.$('#g-' + k, root).value; if (v) ng[k] = Number(v); });
+        saveGoal(ng);
+        paintGap();
+        toast('目标已保存');
+      };
+    }
+
+    function paintGap() {
+      const measures = loadMeasures();
+      const latest = measures.length ? measures.slice().sort((a, b) => a.date < b.date ? 1 : -1)[0] : null;
+      const g = loadGoal();
+      const box = Util.$('#sw-gap', root);
+      if (!latest) { box.innerHTML = '<div class="empty" style="padding:12px">先记录一次测量，才能看差距</div>'; return; }
+      box.innerHTML = DIMS.map(([k, label, unit]) => {
+        const cur = Number(latest[k]);
+        const tgt = g[k];
+        if (!cur) return '';
+        let gapHtml = '';
+        if (tgt) {
+          const gap = +(cur - tgt).toFixed(1);
+          const good = gap <= 0;
+          gapHtml = `<span class="gap ${good ? 'good' : 'bad'}">${gap > 0 ? '高' : '低'}${Math.abs(gap)}${unit}</span>`;
+        }
+        return `<div class="metric-row"><span class="name">${label}</span><span class="vals"><b>${cur}${unit}</b> ${tgt ? '/ 目标 ' + tgt + unit : ''} ${gapHtml}</span></div>`;
+      }).join('');
+    }
+
+    function paintSessions() {
+      const list = loadSessions();
+      const el = Util.$('#s-list', root);
+      if (!list.length) { el.innerHTML = '<div class="empty" style="padding:12px">还没有游泳记录</div>'; return; }
+      el.innerHTML = list.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(s => `
+        <div class="item" data-id="${s.id}" style="padding:10px">
+          <div class="row spread"><span><b>${s.date}</b></span>
+          <div class="row"><span style="font-size:12px;color:var(--ink-soft)">${s.duration ? s.duration + '分' : ''} ${s.distance ? '· ' + s.distance + 'm' : ''}</span>
+          <button class="copy-btn" data-act="sdel" style="border-color:var(--rose-soft);color:var(--rose);margin-left:6px">删</button></div></div>
+        </div>`).join('');
+      Util.$$('[data-act="sdel"]', el).forEach(b => b.onclick = () => { saveSessions(loadSessions().filter(x => x.id !== b.closest('.item').dataset.id)); paintAll(); });
+    }
+
+    function paintMeasures() {
+      const list = loadMeasures();
+      const el = Util.$('#m-list', root);
+      if (!list.length) { el.innerHTML = '<div class="empty" style="padding:12px">还没有测量记录</div>'; return; }
+      el.innerHTML = list.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(m => `
+        <div class="item" data-id="${m.id}" style="padding:10px">
+          <div class="row spread"><b>${m.date}</b>
+          <button class="copy-btn" data-act="mdel" style="border-color:var(--rose-soft);color:var(--rose)">删</button></div>
+          <div style="font-size:12px;color:var(--ink-soft);margin-top:4px">${DIMS.filter(([k]) => m[k]).map(([k, label, unit]) => label + ' ' + m[k] + unit).join(' · ')}</div>
+        </div>`).join('');
+      Util.$$('[data-act="mdel"]', el).forEach(b => b.onclick = () => { saveMeasures(loadMeasures().filter(x => x.id !== b.closest('.item').dataset.id)); paintAll(); });
+    }
+
+    function paintChart() {
+      const list = loadMeasures().slice().sort((a, b) => a.date < b.date ? -1 : 1);
+      const dim = DIMS.find(d => d[0] === chartDim);
+      const data = list.map(m => m[chartDim] ? Number(m[chartDim]) : null);
+      const labels = list.map(m => m.date.slice(5));
+      if (!data.some(v => v != null)) {
+        Util.$('#sw-chart', root).innerHTML = '<div class="chart-empty">该维度暂无测量数据</div>';
+        return;
+      }
+      Chart.line(Util.$('#sw-chart', root), {
+        labels, height: 200, unit: dim[2],
+        series: [{ name: dim[1] + '(' + dim[2] + ')', color: '#7C9679', data }]
+      });
+    }
+
+    Util.$$('#sw-metric .chip', root).forEach(c => c.onclick = () => {
+      Util.$$('#sw-metric .chip', root).forEach(x => x.classList.remove('active'));
+      c.classList.add('active'); chartDim = c.dataset.v; paintChart();
+    });
+
+    function paintStats() {
+      const list = loadSessions();
+      Util.$('#sw-week', root).textContent = list.filter(s => Util.daysBetween(s.date, Util.today()) <= 7).length;
+      Util.$('#sw-dist', root).textContent = list.reduce((s, x) => s + (Number(x.distance) || 0), 0);
+    }
+
+    function paintAll() { paintStats(); paintSessions(); paintMeasures(); paintGap(); paintChart(); }
+
+    renderGoalForm();
+    paintAll();
+  }
+
+  return { render };
+})();
+
+
+/* ===== 入口：导航切换 + 全局工具 ===== */
+const PAGES = {
+  daily: { title: '短视频带货', sub: '阶段打卡 · 商品推进', mod: DailyPlan },
+  inspiration: { title: '选题灵感', sub: '爆款采集 · 原创思路', mod: Inspiration },
+  creation: { title: 'Vlog创作', sub: '热点融入 · Vlog 文案', mod: Creation },
+  review: { title: '内容复盘', sub: '数据分析 · 优化方案', mod: Review },
+  swim: { title: '游泳计划', sub: '次数围度 · 目标追踪', mod: Swim }
+};
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function copyText(text) {
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast('已复制')).catch(() => fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('已复制'); } catch (e) { toast('复制失败，请手动选择'); }
+  document.body.removeChild(ta);
+}
+
+let current = null;
+function showPage(key) {
+  const page = PAGES[key];
+  if (!page) return;
+  current = key;
+  document.getElementById('page-title').textContent = page.title;
+  document.getElementById('page-sub').textContent = page.sub;
+  Util.$$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === key));
+  const root = document.getElementById('page-root');
+  root.scrollTop = 0;
+  try {
+    page.mod.render(root);
+  } catch (err) {
+    console.error('[render error] page=' + key, err);
+    root.innerHTML =
+      '<div class="card" style="border-color:var(--rose-soft)">' +
+        '<div class="card-title" style="color:var(--rose)">⚠️ 该页面数据渲染异常</div>' +
+        '<div style="font-size:13px;color:var(--ink-soft);margin:8px 0 12px">这条数据可能格式不对导致打不开，其它页面仍可正常使用。如需恢复，可清空本应用数据后重试。</div>' +
+        '<button class="btn btn-rose btn-sm" id="page-reset">🧹 清空本应用数据并刷新</button>' +
+      '</div>';
+    const rb = document.getElementById('page-reset');
+    if (rb) rb.onclick = function () {
+      Object.keys(localStorage).forEach(function (k) { if (k.indexOf('wb_') === 0) localStorage.removeItem(k); });
+      location.reload();
+    };
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  Util.$$('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => showPage(btn.dataset.page));
+  });
+  showPage('daily');
+});
+
+  </script>
+</body>
+</html>
