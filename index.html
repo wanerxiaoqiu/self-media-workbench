@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="theme-color" content="#ECE8E1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -2082,6 +2085,21 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => showPage(btn.dataset.page));
   });
   showPage('daily');
+
+  // 静默检查更新：用版本标记判断是否有新版，有则自动刷新一次
+  (function checkUpdate() {
+    var VERSION = '20260729b'; // 每次部署更新这个版本号
+    var key = 'wb_app_version';
+    try {
+      var stored = localStorage.getItem(key);
+      if (stored && stored !== VERSION) {
+        localStorage.setItem(key, VERSION);
+        location.reload(true); // 强制刷新，拉取最新版
+        return;
+      }
+      if (!stored) localStorage.setItem(key, VERSION);
+    } catch (e) {}
+  })();
 });
 
   </script>
